@@ -27,32 +27,32 @@ export function Header({
   return (
     <header className="sticky top-0 z-40 bg-[#171039]/95 backdrop-blur-md text-white border-b border-white/10">
       <div className="h-[3px] w-full marigold-strip" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           {onResetHome ? (
             <button
               type="button"
               onClick={onResetHome}
-              className="flex items-center gap-3 text-left group"
+              className="flex items-center gap-2.5 text-left group"
             >
-              <BrandLogo className="h-9 w-9 shrink-0 shadow-xs group-hover:scale-105 transition" />
+              <BrandLogo className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 shadow-xs group-hover:scale-105 transition" />
               <div className="min-w-0">
                 <span className="block text-sm sm:text-base font-bold tracking-tight text-white">
                   Jugaad Council
                 </span>
-                <span className="block text-xs text-[#F4D96A]/90 truncate">
+                <span className="block text-[11px] sm:text-xs text-[#F4D96A]/90 truncate">
                   {t.tagline}
                 </span>
               </div>
             </button>
           ) : (
-            <Link href="/" className="flex items-center gap-3 group">
-              <BrandLogo className="h-9 w-9 shrink-0 shadow-xs group-hover:scale-105 transition" />
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <BrandLogo className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 shadow-xs group-hover:scale-105 transition" />
               <div className="min-w-0">
                 <span className="block text-sm sm:text-base font-bold tracking-tight text-white">
                   Jugaad Council
                 </span>
-                <span className="block text-xs text-[#F4D96A]/90 truncate">
+                <span className="block text-[11px] sm:text-xs text-[#F4D96A]/90 truncate">
                   {t.tagline}
                 </span>
               </div>
@@ -60,7 +60,7 @@ export function Header({
           )}
         </div>
 
-        <nav className="flex items-center gap-1.5 sm:gap-2">
+        <nav className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
           {/* Optional Language Switcher */}
           <div
             className="inline-flex items-center rounded-lg bg-white/10 border border-white/15 p-0.5"

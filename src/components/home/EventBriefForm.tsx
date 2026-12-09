@@ -306,7 +306,7 @@ export function EventBriefForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-[#ECE6D2] bg-white p-6 sm:p-8 shadow-sm space-y-7"
+      className="rounded-2xl border border-[#ECE6D2] bg-white p-4 sm:p-8 shadow-sm space-y-6 sm:space-y-7"
     >
       <div className="border-b border-[#ECE6D2] pb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -535,7 +535,7 @@ export function EventBriefForm({
             <span className="text-xs font-semibold text-[#21164F] block mb-2">
               {t.setting}
             </span>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
               {(
                 [
                   { value: "indoor", label: t.indoor, icon: Building2 },

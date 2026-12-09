@@ -171,7 +171,7 @@ export function EventBlueprint({
           </div>
 
           {/* Working Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
             {onViewCouncil && (
               <button
                 type="button"

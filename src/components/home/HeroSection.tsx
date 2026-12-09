@@ -11,7 +11,7 @@ export function HeroSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-11">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-lg border border-[#FFAA00]/45 bg-[#FFAA00]/10 px-3 py-1.5 text-xs font-semibold text-[#21164F]">
+            <div className="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 rounded-lg border border-[#FFAA00]/45 bg-[#FFAA00]/10 px-3 py-1.5 text-xs font-semibold text-[#21164F]">
               <span>{t.heroSteps[0]}</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#FFAA00]" />
               <span>{t.heroSteps[1]}</span>
@@ -45,7 +45,7 @@ export function HeroSection() {
               </div>
 
               {/* Connected Nodes: Sutradhar -> Karyakarta -> Nuksdaar -> Improved Plan */}
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-stretch">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-stretch">
                 <div className="relative rounded-xl bg-[#21164F] border border-white/10 p-3.5 flex flex-col justify-between">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="h-7 w-7 rounded-lg bg-[#FFAA00]/15 text-[#FFAA00] flex items-center justify-center shrink-0">

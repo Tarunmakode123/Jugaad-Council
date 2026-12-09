@@ -102,12 +102,11 @@ export function AgentProfileCard({ id, status = "standby" }: AgentProfileProps) 
         {agent.responsibility}
       </p>
 
-      <div className="mt-3.5 grid grid-cols-3 gap-2">
+      <div className="mt-3.5 flex flex-wrap gap-2">
         {agent.capabilities.map((cap) => (
           <span
             key={cap}
-            className="rounded-lg bg-[#FFFDF4] border border-[#ECE6D2] px-2.5 py-1.5 text-center text-xs font-medium text-[#21164F]/85 truncate"
-            title={cap}
+            className="rounded-lg bg-[#FFFDF4] border border-[#ECE6D2] px-2.5 py-1 text-xs font-medium text-[#21164F]/85"
           >
             {cap}
           </span>
