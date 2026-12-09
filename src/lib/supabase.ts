@@ -81,3 +81,73 @@ export async function getPlanRecord(idOrSlug: string): Promise<PlanRecord | null
     return null;
   }
 }
+
+export interface PlanSummaryItem {
+  id: string;
+  slug: string;
+  status: PlanRecord["status"];
+  isSample: boolean;
+  eventType: string;
+  city: string;
+  budgetInr: number;
+  guests: number;
+  score: number;
+  createdAt: string;
+}
+
+export async function listRecentPlans(limit = 12): Promise<{
+  plans: PlanSummaryItem[];
+  source: "supabase" | "memory";
+}> {
+  const sb = getSupabaseClient();
+  if (sb) {
+    try {
+      const { data, error } = await sb
+        .from("plans")
+        .select("id, slug, status, is_sample, input, simulation, created_at")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+
+      if (!error && Array.isArray(data)) {
+        return {
+          source: "supabase",
+          plans: data.map((row) => ({
+            id: row.id as string,
+            slug: row.slug as string,
+            status: row.status as PlanRecord["status"],
+            isSample: Boolean(row.is_sample),
+            eventType: (row.input as { eventType?: string })?.eventType ?? "Event",
+            city: (row.input as { city?: string })?.city ?? "",
+            budgetInr: (row.input as { budgetInr?: number })?.budgetInr ?? 0,
+            guests: (row.input as { guests?: number })?.guests ?? 0,
+            score: (row.simulation as { score?: number })?.score ?? 0,
+            createdAt: row.created_at as string,
+          })),
+        };
+      }
+    } catch {
+      // fall back to memory
+    }
+  }
+
+  const seen = new Set<string>();
+  const items: PlanSummaryItem[] = [];
+  for (const p of memoryPlans.values()) {
+    if (seen.has(p.id)) continue;
+    seen.add(p.id);
+    items.push({
+      id: p.id,
+      slug: p.slug,
+      status: p.status,
+      isSample: p.isSample,
+      eventType: p.input.eventType,
+      city: p.input.city,
+      budgetInr: p.input.budgetInr,
+      guests: p.input.guests,
+      score: p.simulation.score,
+      createdAt: p.createdAt,
+    });
+  }
+  items.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  return { source: "memory", plans: items.slice(0, limit) };
+}

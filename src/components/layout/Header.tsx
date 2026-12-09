@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  Database,
   FileCode2,
   Globe,
   HelpCircle,
@@ -24,6 +25,7 @@ interface HeaderProps {
   onLoadSample?: () => void;
   onOpenHowItWorks?: () => void;
   onOpenPrompts?: () => void;
+  onOpenSavedPlans?: () => void;
   onResetHome?: () => void;
 }
 
@@ -34,6 +36,7 @@ export function Header({
   onLoadSample,
   onOpenHowItWorks,
   onOpenPrompts,
+  onOpenSavedPlans,
   onResetHome,
 }: HeaderProps) {
   const { language, setLanguage, t } = useLanguage();
@@ -127,6 +130,17 @@ export function Header({
             >
               <FileCode2 className="h-3.5 w-3.5 text-[#FFAA00]" />
               <span>Prompts</span>
+            </button>
+          )}
+
+          {onOpenSavedPlans && (
+            <button
+              type="button"
+              onClick={onOpenSavedPlans}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-indigo-100 hover:bg-white/10 hover:text-white transition"
+            >
+              <Database className="h-3.5 w-3.5 text-[#FFAA00]" />
+              <span>Saved Plans</span>
             </button>
           )}
 
@@ -245,6 +259,18 @@ export function Header({
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-white/10 border border-white/15 py-2.5 text-xs font-semibold text-white"
               >
                 <FileCode2 className="h-3.5 w-3.5 text-[#FFAA00]" /> Prompts
+              </button>
+            )}
+            {onOpenSavedPlans && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenSavedPlans();
+                }}
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-white/10 border border-white/15 py-2.5 text-xs font-semibold text-white"
+              >
+                <Database className="h-3.5 w-3.5 text-[#FFAA00]" /> Saved Plans
               </button>
             )}
             {onOpenHowItWorks && (

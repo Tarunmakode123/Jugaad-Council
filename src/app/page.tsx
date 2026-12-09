@@ -18,6 +18,7 @@ import { HowItWorksModal } from "@/components/shared/HowItWorksModal";
 import { useLanguage } from "@/components/shared/LanguageContext";
 import { PromptsModal } from "@/components/shared/PromptsModal";
 import { RateCardModal } from "@/components/shared/RateCardModal";
+import { SavedPlansModal } from "@/components/shared/SavedPlansModal";
 import { VoiceChatDrawer } from "@/components/shared/VoiceChatDrawer";
 import type { CouncilStreamEvent } from "@/lib/agents";
 import { DEFAULT_RATE_CARD } from "@/lib/rate-card";
@@ -60,6 +61,7 @@ export default function HomePage() {
   const [rateCardOpen, setRateCardOpen] = useState(false);
   const [howItWorksOpen, setHowItWorksOpen] = useState(false);
   const [promptsOpen, setPromptsOpen] = useState(false);
+  const [savedPlansOpen, setSavedPlansOpen] = useState(false);
   const { language } = useLanguage();
 
   const [view, setView] = useState<"form" | "council" | "blueprint">("form");
@@ -234,6 +236,7 @@ export default function HomePage() {
         onLoadSample={handleLoadSample}
         onOpenHowItWorks={() => setHowItWorksOpen(true)}
         onOpenPrompts={() => setPromptsOpen(true)}
+        onOpenSavedPlans={() => setSavedPlansOpen(true)}
         onResetHome={handleReset}
       />
 
@@ -339,6 +342,11 @@ export default function HomePage() {
       <PromptsModal
         open={promptsOpen}
         onClose={() => setPromptsOpen(false)}
+      />
+
+      <SavedPlansModal
+        open={savedPlansOpen}
+        onClose={() => setSavedPlansOpen(false)}
       />
 
       <VoiceChatDrawer

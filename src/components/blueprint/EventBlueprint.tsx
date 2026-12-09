@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Database,
   Download,
   Plus,
   Printer,
@@ -153,6 +154,12 @@ export function EventBlueprint({
               {plan.capacityStatus === "capacity not checked" && (
                 <span className="inline-flex items-center gap-1 rounded-md bg-white/10 border border-white/20 px-2.5 py-1 text-xs font-medium text-[#F4D96A]">
                   <AlertTriangle className="h-3.5 w-3.5" /> {t.capNotChecked}
+                </span>
+              )}
+
+              {!plan.isSample && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1 text-xs font-medium text-emerald-200">
+                  <Database className="h-3.5 w-3.5" /> Saved to Cloud ✓
                 </span>
               )}
             </div>
