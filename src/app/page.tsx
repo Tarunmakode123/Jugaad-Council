@@ -6,7 +6,9 @@ import { TimelineStep } from "@/components/council/AgentActivityTimeline";
 import { CouncilRoomView } from "@/components/council/CouncilRoomView";
 import { CouncilPreview } from "@/components/home/CouncilPreview";
 import { EventBriefForm } from "@/components/home/EventBriefForm";
+import { EventShowcaseSection } from "@/components/home/EventShowcaseSection";
 import { HeroSection } from "@/components/home/HeroSection";
+import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { HowItWorksModal } from "@/components/shared/HowItWorksModal";
 import { useLanguage } from "@/components/shared/LanguageContext";
@@ -196,7 +198,7 @@ export default function HomePage() {
         {view === "form" && (
           <>
             <HeroSection />
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+            <div id="planner" className="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div className="lg:col-span-7">
                   <EventBriefForm
@@ -219,6 +221,11 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
+            <EventShowcaseSection
+              onSelectEventType={(eventType) =>
+                setInput((prev) => ({ ...prev, eventType }))
+              }
+            />
           </>
         )}
 
@@ -242,6 +249,12 @@ export default function HomePage() {
           />
         )}
       </main>
+
+      <Footer
+        onOpenRateCard={() => setRateCardOpen(true)}
+        onLoadSample={handleLoadSample}
+        onOpenHowItWorks={() => setHowItWorksOpen(true)}
+      />
 
       <RateCardModal
         open={rateCardOpen}

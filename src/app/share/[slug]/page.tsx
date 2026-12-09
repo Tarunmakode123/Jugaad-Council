@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { EventBlueprint } from "@/components/blueprint/EventBlueprint";
+import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { buildSamplePlanRecord } from "@/lib/sample-plan";
 import { getPlanRecord } from "@/lib/supabase";
@@ -52,6 +53,7 @@ export default function SharePlanPage(props: {
           <SharePlanContent params={props.params} />
         </Suspense>
       </main>
+      <Footer />
     </div>
   );
 }

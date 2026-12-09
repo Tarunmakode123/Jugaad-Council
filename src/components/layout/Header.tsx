@@ -61,6 +61,12 @@ export function Header({
         </div>
 
         <nav className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
+          <a
+            href="#events"
+            className="hidden lg:inline-flex items-center rounded-lg px-2.5 py-1.5 text-xs font-medium text-indigo-100 hover:bg-white/10 hover:text-white transition"
+          >
+            Events
+          </a>
           {/* Optional Language Switcher */}
           <div
             className="inline-flex items-center rounded-lg bg-white/10 border border-white/15 p-0.5"
