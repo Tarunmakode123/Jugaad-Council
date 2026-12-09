@@ -10,10 +10,10 @@ const memoryPlans =
 globalForStore.__jugaadMemoryPlans = memoryPlans;
 
 export function getSupabaseClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ??
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
   if (!url || !key) return null;
   return createClient(url, key, { auth: { persistSession: false } });
 }
@@ -53,10 +53,12 @@ export async function getPlanRecord(idOrSlug: string): Promise<PlanRecord | null
   if (!sb) return null;
 
   try {
+    const safeId = idOrSlug.replace(/[^a-zA-Z0-9_-]/g, "");
+    if (!safeId) return null;
     const { data } = await sb
       .from("plans")
       .select("*")
-      .or(`id.eq.${idOrSlug},slug.eq.${idOrSlug}`)
+      .or(`id.eq.${safeId},slug.eq.${safeId}`)
       .limit(1)
       .maybeSingle();
 
