@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { EventBlueprint } from "@/components/blueprint/EventBlueprint";
 import { TimelineStep } from "@/components/council/AgentActivityTimeline";
-import { CouncilRoomView } from "@/components/council/CouncilRoomView";
+import {
+  CouncilRoomView,
+  LivePartialRound,
+} from "@/components/council/CouncilRoomView";
 import { ComparisonSection } from "@/components/home/ComparisonSection";
 import { CouncilPreview } from "@/components/home/CouncilPreview";
 import { EventBriefForm } from "@/components/home/EventBriefForm";
@@ -67,6 +70,8 @@ export default function HomePage() {
   const [steps, setSteps] = useState<TimelineStep[]>(INITIAL_STEPS);
   const [currentRound, setCurrentRound] = useState<number>(1);
   const [rounds, setRounds] = useState<CouncilRoundLog[]>([]);
+  const [livePartialRound, setLivePartialRound] =
+    useState<LivePartialRound | null>(null);
   const [completedPlan, setCompletedPlan] = useState<PlanRecord | null>(null);
 
   useEffect(() => {
@@ -116,6 +121,7 @@ export default function HomePage() {
     setLoading(true);
     setChallengeResult(null);
     setRounds([]);
+    setLivePartialRound(null);
     setCompletedPlan(null);
     setCurrentRound(1);
     setSteps(INITIAL_STEPS.map((s) => ({ ...s, status: "waiting" })));
@@ -159,7 +165,16 @@ export default function HomePage() {
                 return step;
               })
             );
+          } else if (ev.type === "sutradhar") {
+            setLivePartialRound({ round: ev.round, sutradhar: ev.payload });
+          } else if (ev.type === "karyakarta") {
+            setLivePartialRound((prev) => ({
+              round: ev.round,
+              sutradhar: prev?.sutradhar,
+              karyakarta: ev.payload,
+            }));
           } else if (ev.type === "round") {
+            setLivePartialRound(null);
             setRounds((prev) => [...prev, ev.payload]);
           } else if (ev.type === "complete") {
             setCompletedPlan(ev.payload);
@@ -284,6 +299,7 @@ export default function HomePage() {
             steps={steps}
             currentRound={currentRound}
             rounds={rounds}
+            livePartialRound={livePartialRound}
             completedPlan={completedPlan}
             errorMsg={errorMsg}
             onViewBlueprint={() => setView("blueprint")}

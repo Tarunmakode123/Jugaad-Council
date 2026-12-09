@@ -19,20 +19,34 @@ import {
   splitTextIntoChunks,
   VoiceAgentId,
 } from "@/lib/sarvam-voices";
-import { CouncilRoundLog, EventInput, PlanRecord } from "@/lib/types";
+import {
+  CouncilRoundLog,
+  EventInput,
+  KaryakartaOutput,
+  PlanRecord,
+  SutradharOutput,
+} from "@/lib/types";
 import {
   base64ToBlobUrl,
   speakWithBrowserTtsFallback,
 } from "@/lib/voice-fallback";
 import { AgentActivityTimeline, TimelineStep } from "./AgentActivityTimeline";
 import { AgentMessageCard } from "./AgentMessageCard";
+import { CouncilStage } from "./CouncilStage";
 import { RoundComparison } from "./RoundComparison";
+
+export interface LivePartialRound {
+  round: number;
+  sutradhar?: SutradharOutput;
+  karyakarta?: KaryakartaOutput;
+}
 
 interface CouncilRoomViewProps {
   input: EventInput;
   steps: TimelineStep[];
   currentRound: number;
   rounds: CouncilRoundLog[];
+  livePartialRound?: LivePartialRound | null;
   completedPlan: PlanRecord | null;
   errorMsg: string | null;
   onViewBlueprint: () => void;
@@ -51,6 +65,7 @@ export function CouncilRoomView({
   steps,
   currentRound,
   rounds,
+  livePartialRound,
   completedPlan,
   errorMsg,
   onViewBlueprint,
@@ -58,6 +73,7 @@ export function CouncilRoomView({
 }: CouncilRoomViewProps) {
   const { language, t } = useLanguage();
   const ttsLang: SarvamLanguageCode = language === "hi" ? "hi-IN" : "en-IN";
+  const [selectedAgent, setSelectedAgent] = useState<VoiceAgentId | "all">("all");
 
   const [playbackState, setPlaybackState] = useState<
     "idle" | "loading" | "playing" | "paused"
@@ -76,7 +92,9 @@ export function CouncilRoomView({
   const queueIndexRef = useRef(0);
 
   const completedCount = steps.filter((s) => s.status === "completed").length;
-  const progressPct = Math.round((completedCount / steps.length) * 100);
+  const progressPct = completedPlan
+    ? 100
+    : Math.round((completedCount / steps.length) * 100);
 
   const utterances = useMemo<DebateUtterance[]>(() => {
     const list: DebateUtterance[] = [];
@@ -424,6 +442,14 @@ export function CouncilRoomView({
         </div>
       )}
 
+      {/* Interactive 3-Seat Council Table */}
+      <CouncilStage
+        steps={steps}
+        selectedAgent={selectedAgent}
+        onSelectAgent={setSelectedAgent}
+        isComplete={Boolean(completedPlan)}
+      />
+
       {/* Two-Column Council Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 space-y-5">
@@ -432,7 +458,49 @@ export function CouncilRoomView({
         </div>
 
         <div className="lg:col-span-7 space-y-6">
-          {rounds.length === 0 ? (
+          {rounds.map((r) => (
+            <AgentMessageCard
+              key={r.round}
+              roundLog={r}
+              filterAgent={selectedAgent}
+            />
+          ))}
+
+          {livePartialRound && !completedPlan && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="rounded-lg bg-[#FFAA00] text-[#171039] px-3 py-1 text-xs font-bold">
+                  Round {livePartialRound.round} (Live)
+                </span>
+                <div className="h-px flex-1 bg-[#ECE6D2]" />
+              </div>
+
+              {livePartialRound.sutradhar && (
+                <div className="rounded-2xl border border-[#ECE6D2] border-l-4 border-l-[#FFAA00] bg-white p-5 shadow-xs">
+                  <div className="text-xs font-extrabold tracking-wider text-[#21164F] mb-2">
+                    SUTRADHAR (सूत्रधार) — STRATEGY READY
+                  </div>
+                  <p className="text-sm text-[#21164F] leading-relaxed">
+                    {livePartialRound.sutradhar.brief_to_workhorse}
+                  </p>
+                </div>
+              )}
+
+              {livePartialRound.karyakarta && (
+                <div className="rounded-2xl border border-[#ECE6D2] border-l-4 border-l-[#21164F] bg-white p-5 shadow-xs">
+                  <div className="text-xs font-extrabold tracking-wider text-[#21164F] mb-2">
+                    KARYAKARTA (कार्यकर्ता) — DRAFT READY
+                  </div>
+                  <p className="text-sm text-[#21164F] leading-relaxed">
+                    Prepared {livePartialRound.karyakarta.schedule.length} schedule blocks &amp;{" "}
+                    {livePartialRound.karyakarta.checklist.length} checklist items. Sending to Nuksdaar for validation...
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {rounds.length === 0 && !livePartialRound && (
             <div className="rounded-2xl border border-[#ECE6D2] bg-white p-8 text-center space-y-2 shadow-xs">
               <div className="text-base font-bold text-[#21164F]">
                 {t.deliberating}
@@ -441,8 +509,6 @@ export function CouncilRoomView({
                 {t.deliberatingSub}
               </p>
             </div>
-          ) : (
-            rounds.map((r) => <AgentMessageCard key={r.round} roundLog={r} />)
           )}
         </div>
       </div>

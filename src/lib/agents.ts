@@ -24,6 +24,8 @@ const MODEL_NAME = "gemini-2.5-flash";
 export type CouncilStreamEvent =
   | { type: "stage"; stage: "input_challenge" | "sutradhar" | "karyakarta" | "validators" | "nuksdaar" | "approval"; status: "working" | "completed" | "needs_revision" | "failed"; round: number; detail?: string }
   | { type: "challenge"; payload: NuksdaarOutput }
+  | { type: "sutradhar"; round: number; payload: SutradharOutput }
+  | { type: "karyakarta"; round: number; payload: KaryakartaOutput }
   | { type: "round"; payload: CouncilRoundLog }
   | { type: "complete"; payload: PlanRecord }
   | { type: "error"; message: string };
@@ -187,6 +189,7 @@ export async function runCouncilLoop(
         previousObjections: prevReview?.objections ?? [],
       }
     );
+    await emit({ type: "sutradhar", round, payload: sutradhar });
     await emit({ type: "stage", stage: "sutradhar", status: "completed", round });
 
     await emit({ type: "stage", stage: "karyakarta", status: "working", round });
@@ -210,6 +213,7 @@ export async function runCouncilLoop(
       is_estimate: true,
     }));
     karyakarta.budget.total = karyakarta.budget.items.reduce((s, i) => s + i.amount, 0);
+    await emit({ type: "karyakarta", round, payload: karyakarta });
     await emit({ type: "stage", stage: "karyakarta", status: "completed", round });
 
     await emit({ type: "stage", stage: "validators", status: "working", round });

@@ -3,14 +3,22 @@
 import Image from "next/image";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { formatInr } from "@/lib/rate-card";
+import { VoiceAgentId } from "@/lib/sarvam-voices";
 import { CouncilRoundLog } from "@/lib/types";
 
 interface AgentMessageCardProps {
   roundLog: CouncilRoundLog;
+  filterAgent?: VoiceAgentId | "all";
 }
 
-export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
+export function AgentMessageCard({
+  roundLog,
+  filterAgent = "all",
+}: AgentMessageCardProps) {
   const { round, sutradhar, karyakarta, nuksdaar } = roundLog;
+  const showS = filterAgent === "all" || filterAgent === "sutradhar";
+  const showK = filterAgent === "all" || filterAgent === "karyakarta";
+  const showN = filterAgent === "all" || filterAgent === "nuksdaar";
 
   return (
     <div className="space-y-4">
@@ -22,7 +30,7 @@ export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
       </div>
 
       {/* SUTRADHAR — DECISION */}
-      <div className="rounded-2xl border border-[#ECE6D2] border-l-4 border-l-[#FFAA00] bg-white p-5 shadow-xs">
+      {showS && <div className="rounded-2xl border border-[#ECE6D2] border-l-4 border-l-[#FFAA00] bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2.5">
             <Image
@@ -53,10 +61,10 @@ export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
             </span>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* KARYAKARTA — RESPONSE */}
-      <div className="rounded-2xl border border-[#ECE6D2] border-l-4 border-l-[#21164F] bg-white p-5 shadow-xs">
+      {showK && <div className="rounded-2xl border border-[#ECE6D2] border-l-4 border-l-[#21164F] bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2.5">
             <Image
@@ -79,10 +87,10 @@ export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
           {karyakarta.budget.items.length} estimated budget categories, and{" "}
           {karyakarta.checklist.length} operational checklist items.
         </p>
-      </div>
+      </div>}
 
       {/* NUKSDAAR — OBJECTION / APPROVAL */}
-      <div
+      {showN && <div
         className={`rounded-2xl border border-l-4 p-5 shadow-xs ${
           nuksdaar.approved
             ? "border-emerald-200 border-l-emerald-600 bg-emerald-50/40"
@@ -141,7 +149,7 @@ export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
             ))}
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
