@@ -339,7 +339,7 @@ export function EventBriefForm({
           {t.group1}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
           {EVENT_TYPE_OPTIONS.map(({ value, label, icon: Icon }) => {
             const selected = input.eventType === value;
             return (
@@ -347,7 +347,7 @@ export function EventBriefForm({
                 key={value}
                 type="button"
                 onClick={() => onChange({ ...input, eventType: value })}
-                className={`relative flex items-center gap-3 rounded-xl border p-3.5 text-left transition ${
+                className={`relative flex items-center gap-2 sm:gap-3 rounded-xl border p-2.5 sm:p-3.5 text-left transition ${
                   selected
                     ? "border-[#21164F] bg-[#21164F] text-white ring-2 ring-[#FFAA00]/60 shadow-sm"
                     : "border-[#ECE6D2] bg-[#FFFDF4] text-[#21164F] hover:border-[#FFAA00]"

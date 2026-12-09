@@ -42,7 +42,7 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
               <span>{t.heroSteps[3]}</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-[-0.025em] text-[#21164F] leading-[1.08]">
+            <h1 className="text-[1.95rem] sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-[-0.025em] text-[#21164F] leading-[1.1]">
               {t.heroTitleBefore}
               <span className="bg-gradient-to-r from-[#D97706] via-[#FFAA00] to-[#EA580C] bg-clip-text text-transparent">
                 {t.heroTitleHighlight}
@@ -77,24 +77,24 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
             </div>
 
             {/* Clean 3-Stat Proof Bar */}
-            <div className="pt-4 border-t border-[#ECE6D2] grid grid-cols-3 gap-4 max-w-lg">
+            <div className="pt-4 border-t border-[#ECE6D2] grid grid-cols-3 gap-2 sm:gap-4 max-w-lg">
               <div>
-                <div className="text-xl sm:text-2xl font-extrabold text-[#21164F]">
+                <div className="text-base sm:text-2xl font-extrabold text-[#21164F]">
                   3 Agents
                 </div>
-                <div className="text-xs text-[#77758A]">Debate &amp; verify</div>
+                <div className="text-[11px] sm:text-xs text-[#77758A]">Debate &amp; verify</div>
               </div>
               <div>
-                <div className="text-xl sm:text-2xl font-extrabold text-[#21164F]">
+                <div className="text-base sm:text-2xl font-extrabold text-[#21164F]">
                   ₹0 Over
                 </div>
-                <div className="text-xs text-[#77758A]">Hard budget cap</div>
+                <div className="text-[11px] sm:text-xs text-[#77758A]">Hard budget cap</div>
               </div>
               <div>
-                <div className="text-xl sm:text-2xl font-extrabold text-[#21164F]">
+                <div className="text-base sm:text-2xl font-extrabold text-[#21164F]">
                   200 Trials
                 </div>
-                <div className="text-xs text-[#77758A]">Disruption sim</div>
+                <div className="text-[11px] sm:text-xs text-[#77758A]">Disruption sim</div>
               </div>
             </div>
           </div>
@@ -105,7 +105,7 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
               <div className="absolute -inset-1 rounded-3xl bg-gradient-to-br from-[#FFAA00]/30 via-[#21164F]/20 to-indigo-500/20 blur-xl opacity-70" />
               <div className="relative rounded-2xl bg-[#140E33] text-white shadow-2xl border border-white/15 overflow-hidden">
                 {/* Window Chrome */}
-                <div className="flex items-center justify-between px-5 py-3.5 bg-white/[0.04] border-b border-white/10">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 bg-white/[0.04] border-b border-white/10">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
                     <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />

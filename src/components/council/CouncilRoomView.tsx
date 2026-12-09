@@ -301,7 +301,7 @@ export function CouncilRoomView({
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto">
             {rounds.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-white/10 border border-white/15 p-1.5">
+              <div className="w-full sm:w-auto flex flex-wrap items-center justify-center sm:justify-start gap-1.5 rounded-xl bg-white/10 border border-white/15 p-1.5">
                 {playbackState === "idle" ? (
                   <button
                     type="button"
