@@ -176,7 +176,18 @@ export default function HomePage() {
         }
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Council failed");
+      const msg = err instanceof Error ? err.message : "Council failed";
+      const isNet = /network error|failed to fetch|aborted/i.test(msg);
+      setErrorMsg(
+        isNet
+          ? "Connection timed out during Council debate. Please retry or click Load Sample Plan."
+          : msg
+      );
+      setSteps((prev) =>
+        prev.map((step) =>
+          step.status === "working" ? { ...step, status: "failed" } : step
+        )
+      );
     } finally {
       setLoading(false);
     }

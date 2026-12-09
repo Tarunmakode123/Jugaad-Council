@@ -6,6 +6,8 @@ import { buildSamplePlanRecord } from "@/lib/sample-plan";
 import { savePlanRecord } from "@/lib/supabase";
 import { EventInput, RateCardEntry } from "@/lib/types";
 
+export const maxDuration = 60;
+
 export async function POST(req: NextRequest) {
   const isStream = req.nextUrl.searchParams.get("stream") === "1";
 

@@ -64,6 +64,7 @@ async function callGeminiJson<T>(
           systemInstruction: systemPrompt,
           responseMimeType: "application/json",
           temperature: 0.4,
+          thinkingConfig: { thinkingBudget: 0 },
         },
       });
       return extractJson<T>(raw);
