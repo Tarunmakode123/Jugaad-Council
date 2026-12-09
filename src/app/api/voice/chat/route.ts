@@ -116,6 +116,7 @@ export async function POST(req: NextRequest) {
     const systemInstruction = `${persona}
 ${langDirective}
 Keep your reply concise (1-3 sentences, under 320 characters) so it speaks fast and naturally.
+Do NOT bring up a city, budget, or event unless the user mentioned it or a planSummary is present (currentFormInput may just be unedited form defaults).
 If the user describes an event (event type, city, budget in INR, guest count, indoor/outdoor, date, or notes), extract a partial "suggestedInput" object to pre-fill the Event Brief Form; otherwise set "suggestedInput": null.
 Valid eventType values: "College Fest" | "Tech Workshop" | "Birthday Party" | "Wedding / Sangeet" | "Corporate Meetup" | "House Party".
 Valid setting values: "indoor" | "outdoor" | "mixed".
@@ -123,7 +124,8 @@ Output ONLY valid JSON: { "reply": "...", "suggestedInput": { ... } | null }`;
 
     const contextPayload = {
       userMessage: message,
-      currentFormInput: body.input ?? null,
+      currentFormInput:
+        body.input && body.input.city?.trim() ? body.input : null,
       planSummary: body.plan
         ? {
             status: body.plan.status,

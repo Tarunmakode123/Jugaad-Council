@@ -18,7 +18,7 @@ import { RateCardModal } from "@/components/shared/RateCardModal";
 import { VoiceChatDrawer } from "@/components/shared/VoiceChatDrawer";
 import type { CouncilStreamEvent } from "@/lib/agents";
 import { DEFAULT_RATE_CARD } from "@/lib/rate-card";
-import { buildSamplePlanRecord, SAMPLE_EVENT_INPUT } from "@/lib/sample-plan";
+import { buildSamplePlanRecord } from "@/lib/sample-plan";
 import {
   CouncilRoundLog,
   EventInput,
@@ -28,6 +28,18 @@ import {
 } from "@/lib/types";
 
 const RATE_CARD_STORAGE_KEY = "jugaad_council_rate_card_v1";
+
+const INITIAL_EVENT_INPUT: EventInput = {
+  eventType: "College Fest",
+  date: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  budgetInr: 50000,
+  guests: 50,
+  city: "",
+  cityTier: "Tier 1",
+  setting: "indoor",
+  venueCapacity: null,
+  notes: "",
+};
 
 const INITIAL_STEPS: TimelineStep[] = [
   { id: "input_challenge", label: "Nuksdaar reviews the event brief", status: "waiting" },
@@ -40,7 +52,7 @@ const INITIAL_STEPS: TimelineStep[] = [
 ];
 
 export default function HomePage() {
-  const [input, setInput] = useState<EventInput>(SAMPLE_EVENT_INPUT);
+  const [input, setInput] = useState<EventInput>(INITIAL_EVENT_INPUT);
   const [rateCard, setRateCard] = useState<RateCardEntry[]>(DEFAULT_RATE_CARD);
   const [rateCardOpen, setRateCardOpen] = useState(false);
   const [howItWorksOpen, setHowItWorksOpen] = useState(false);
