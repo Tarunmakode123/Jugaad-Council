@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Globe, HelpCircle, IndianRupee, Moon, Sparkles, Sun } from "lucide-react";
+import { FileCode2, Globe, HelpCircle, IndianRupee, Moon, Sparkles, Sun } from "lucide-react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { useLanguage } from "@/components/shared/LanguageContext";
 import { useTheme } from "@/components/shared/ThemeContext";
@@ -12,6 +12,7 @@ interface HeaderProps {
   onOpenRateCard?: () => void;
   onLoadSample?: () => void;
   onOpenHowItWorks?: () => void;
+  onOpenPrompts?: () => void;
   onResetHome?: () => void;
 }
 
@@ -21,6 +22,7 @@ export function Header({
   onOpenRateCard,
   onLoadSample,
   onOpenHowItWorks,
+  onOpenPrompts,
   onResetHome,
 }: HeaderProps) {
   const { language, setLanguage, t } = useLanguage();
@@ -110,6 +112,18 @@ export function Header({
               <Moon className="h-3.5 w-3.5" />
             )}
           </button>
+
+          {onOpenPrompts && (
+            <button
+              type="button"
+              onClick={onOpenPrompts}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-medium text-indigo-100 hover:bg-white/10 hover:text-white transition"
+              title="View Agent Prompts"
+            >
+              <FileCode2 className="h-3.5 w-3.5 text-[#FFAA00]" />
+              <span className="hidden md:inline">Prompts</span>
+            </button>
+          )}
 
           {onOpenHowItWorks && (
             <button

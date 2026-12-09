@@ -9,6 +9,7 @@ import {
   Copy,
   Download,
   Plus,
+  Printer,
   Share2,
   Sparkles,
   XCircle,
@@ -171,7 +172,7 @@ export function EventBlueprint({
           </div>
 
           {/* Working Action Buttons */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
+          <div className="no-print grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
             {onViewCouncil && (
               <button
                 type="button"
@@ -204,6 +205,14 @@ export function EventBlueprint({
               className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold text-white border border-white/15 transition"
             >
               <Download className="h-3.5 w-3.5" /> {t.exportJson}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold text-white border border-white/15 transition"
+            >
+              <Printer className="h-3.5 w-3.5" /> Print / PDF
             </button>
 
             <button
