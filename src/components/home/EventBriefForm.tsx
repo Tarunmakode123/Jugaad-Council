@@ -238,8 +238,9 @@ export function EventBriefForm({
       };
 
       recorder.onstop = () => {
-        const recordedMime = recorder.mimeType || mimeType || "audio/webm";
-        const blob = new Blob(chunksRef.current, { type: recordedMime });
+        const rawMime = recorder.mimeType || mimeType || "audio/webm";
+        const cleanMime = rawMime.split(";")[0].trim() || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type: cleanMime });
         cleanupMedia();
         if (!cancelFlagRef.current) {
           void transcribeBlob(blob);

@@ -16,7 +16,7 @@ export const SARVAM_VOICE_MAP: Record<VoiceAgentId, AgentVoiceProfile> = {
     label: "Sutradhar",
     tone: "Calm & authoritative",
     speakers: {
-      "en-IN": "shubh_enhi_ads",
+      "en-IN": "ishita_hi_devotional",
       "hi-IN": "ishita_hi_devotional",
     },
   },

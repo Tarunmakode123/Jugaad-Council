@@ -52,16 +52,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const mime = (file.type || "").toLowerCase();
-    if (mime && !ALLOWED_MIME_PREFIXES.some((p) => mime.startsWith(p))) {
+    const rawMime = (file.type || "audio/webm").toLowerCase();
+    const baseMime = rawMime.split(";")[0].trim() || "audio/webm";
+    if (baseMime && !ALLOWED_MIME_PREFIXES.some((p) => baseMime.startsWith(p))) {
       return NextResponse.json(
-        { error: `Unsupported audio format: ${mime}` },
+        { error: `Unsupported audio format: ${baseMime}` },
         { status: 415 }
       );
     }
 
+    const bytes = await file.arrayBuffer();
+    const cleanBlob = new Blob([bytes], { type: baseMime });
+
     const upstreamForm = new FormData();
-    upstreamForm.append("file", file, file.name || "voice-brief.webm");
+    upstreamForm.append("file", cleanBlob, file.name || "voice-brief.webm");
     upstreamForm.append("model", "saaras:v4");
     upstreamForm.append("mode", "codemix");
 
