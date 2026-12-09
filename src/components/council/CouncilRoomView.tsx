@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, CheckCircle2, Sparkles, Volume2, VolumeX, XCircle } from "lucide-react";
 import { useState } from "react";
 import { CouncilRoundLog, EventInput, PlanRecord } from "@/lib/types";
 import { AgentActivityTimeline, TimelineStep } from "./AgentActivityTimeline";
@@ -55,35 +55,55 @@ export function CouncilRoomView({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-6">
       {/* Council Room Header */}
-      <div className="rounded-2xl bg-[#171039] text-white p-5 sm:p-6 shadow-lg border border-[#21164F]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#FFAA00] px-2.5 py-0.5 text-[11px] font-bold text-[#171039]">
-                Round {currentRound} of 3
+      <div className="rounded-2xl bg-[#171039] text-white p-6 sm:p-7 shadow-lg border border-[#21164F] space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFAA00] px-3 py-1 text-xs font-bold text-[#171039]">
+                Active Round: {currentRound} of 3
               </span>
-              {completedPlan?.isSample && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-white/10 border border-white/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#F4D96A]">
-                  <Sparkles className="h-3 w-3" /> Demonstration Sample Data
+              {completedPlan && (
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${
+                    completedPlan.status === "approved"
+                      ? "bg-emerald-600 text-white"
+                      : completedPlan.status === "sample"
+                        ? "bg-white/15 text-[#F4D96A]"
+                        : "bg-rose-600 text-white"
+                  }`}
+                >
+                  {completedPlan.status === "approved" ? (
+                    <>
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Council Approved
+                    </>
+                  ) : completedPlan.status === "sample" ? (
+                    <>
+                      <Sparkles className="h-3.5 w-3.5" /> Sample Plan
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="h-3.5 w-3.5" /> Not Approved
+                    </>
+                  )}
                 </span>
               )}
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Jugaad Council is in session.
             </h1>
-            <p className="text-xs sm:text-sm text-indigo-200 mt-0.5">
+            <p className="text-sm text-indigo-200">
               {input.eventType} • {input.city} ({input.cityTier}) • {input.guests} guests
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-3">
             {rounds.length > 0 && (
               <button
                 type="button"
                 onClick={handleSpeakDebate}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold text-white border border-white/15 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white border border-white/15 transition"
               >
                 {speaking ? (
                   <>
@@ -101,7 +121,7 @@ export function CouncilRoomView({
               <button
                 type="button"
                 onClick={onViewBlueprint}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FFAA00] hover:bg-[#f5b638] text-[#171039] font-bold px-4 py-2 text-xs sm:text-sm shadow-sm transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FFAA00] hover:bg-[#f5b638] text-[#171039] font-bold px-5 py-2.5 text-sm shadow-sm transition"
               >
                 View Final Blueprint <ArrowRight className="h-4 w-4" />
               </button>
@@ -110,12 +130,12 @@ export function CouncilRoomView({
         </div>
 
         {/* Overall Progress Bar */}
-        <div className="mt-4 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-indigo-200">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs text-indigo-200">
             <span>Council Workflow Progress</span>
             <span className="font-mono font-bold text-[#FFAA00]">{progressPct}%</span>
           </div>
-          <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+          <div className="h-2.5 w-full rounded-full bg-white/10 overflow-hidden">
             <div
               className="h-full bg-[#FFAA00] transition-all duration-300"
               style={{ width: `${progressPct}%` }}
@@ -125,25 +145,25 @@ export function CouncilRoomView({
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm font-semibold text-rose-800">
+        <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm font-semibold text-rose-800">
           {errorMsg}
         </div>
       )}
 
       {/* Two-Column Council Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-4 space-y-4">
+        <div className="lg:col-span-5 space-y-5">
           <AgentActivityTimeline steps={steps} />
           <RoundComparison rounds={rounds} />
         </div>
 
-        <div className="lg:col-span-8 space-y-5">
+        <div className="lg:col-span-7 space-y-6">
           {rounds.length === 0 ? (
-            <div className="rounded-2xl border border-[#ECE6D2] bg-white p-8 text-center space-y-2">
-              <div className="text-sm font-bold text-[#21164F]">
+            <div className="rounded-2xl border border-[#ECE6D2] bg-white p-8 text-center space-y-2 shadow-xs">
+              <div className="text-base font-bold text-[#21164F]">
                 Agents are deliberating...
               </div>
-              <p className="text-xs text-[#77758A]">
+              <p className="text-sm text-[#77758A]">
                 Messages from Sutradhar, Karyakarta, and Nuksdaar will appear here as each stage completes.
               </p>
             </div>

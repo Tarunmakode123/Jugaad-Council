@@ -9,36 +9,36 @@ export interface AgentProfileProps {
 
 const AGENT_META = {
   sutradhar: {
-    name: "SUTRADHAR",
+    name: "Sutradhar",
     role: "The Mastermind",
-    personality: "Strategic • Structured • Organized",
-    description:
-      "Breaks your event into priorities, dependencies, responsibilities, and execution milestones.",
-    responsibilities: ["Task breakdown", "Timeline anchors", "Owner assignment"],
+    personality: "Strategic, structured, and organized.",
+    responsibility:
+      "Breaks your event into priorities, dependencies, owners, and execution milestones.",
+    capabilities: ["Task Decomposition", "Timeline Anchors", "Revision Briefs"],
     icon: Compass,
     accentBg: "bg-amber-50",
     accentText: "text-[#B47800]",
     accentBorder: "border-l-[#FFAA00]",
   },
   karyakarta: {
-    name: "KARYAKARTA",
+    name: "Karyakarta",
     role: "The Workhorse",
-    personality: "Practical • Action-oriented • Detail-focused",
-    description:
-      "Turns the strategy into a realistic schedule, budget allocation, and actionable checklist.",
-    responsibilities: ["INR budget split", "Buffer-aware schedule", "Execution checklist"],
+    personality: "Practical, action-oriented, and detail-focused.",
+    responsibility:
+      "Turns the strategy into a realistic schedule, INR budget split, and actionable checklist.",
+    capabilities: ["INR Budget Cap", "Buffer Scheduling", "Ops Checklist"],
     icon: Hammer,
     accentBg: "bg-indigo-50",
     accentText: "text-[#21164F]",
     accentBorder: "border-l-[#21164F]",
   },
   nuksdaar: {
-    name: "NUKSDAAR",
+    name: "Nuksdaar",
     role: "The Devil's Advocate",
-    personality: "Skeptical • Experienced • Risk-focused",
-    description:
+    personality: "Skeptical, experienced, and risk-focused.",
+    responsibility:
       "Questions assumptions, detects weaknesses, and challenges the plan before reality does.",
-    responsibilities: ["Input challenge", "Code validators", "200-trial stress test"],
+    capabilities: ["Input Challenge", "Code Validators", "200-Trial Stress Test"],
     icon: ShieldAlert,
     accentBg: "bg-rose-50",
     accentText: "text-rose-700",
@@ -52,30 +52,30 @@ export function AgentProfileCard({ id, status = "standby" }: AgentProfileProps) 
 
   return (
     <div
-      className={`rounded-xl border border-[#ECE6D2] border-l-4 ${agent.accentBorder} bg-white p-4 shadow-xs hover:shadow-sm transition`}
+      className={`rounded-2xl border border-[#ECE6D2] border-l-4 ${agent.accentBorder} bg-white p-5 shadow-xs hover:shadow-sm transition`}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className={`h-9 w-9 rounded-lg ${agent.accentBg} ${agent.accentText} flex items-center justify-center shrink-0`}>
-            <Icon className="h-4.5 w-4.5" />
+        <div className="flex items-center gap-3.5">
+          <div
+            className={`h-11 w-11 rounded-xl ${agent.accentBg} ${agent.accentText} flex items-center justify-center shrink-0`}
+          >
+            <Icon className="h-5 w-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-xs font-extrabold tracking-wider text-[#21164F]">
-                {agent.name}
-              </h3>
-              <span className="text-[11px] font-medium text-[#77758A]">
-                — {agent.role}
+            <div className="flex flex-wrap items-baseline gap-2">
+              <h3 className="text-base font-bold text-[#21164F]">{agent.name}</h3>
+              <span className="text-xs font-medium text-[#77758A]">
+                {agent.role}
               </span>
             </div>
-            <p className="text-[11px] font-medium text-[#77758A] mt-0.5">
+            <p className="text-xs font-medium text-[#77758A] mt-0.5">
               {agent.personality}
             </p>
           </div>
         </div>
 
         <span
-          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold shrink-0 ${
             status === "active"
               ? "bg-amber-100 text-amber-900"
               : status === "done"
@@ -84,7 +84,7 @@ export function AgentProfileCard({ id, status = "standby" }: AgentProfileProps) 
           }`}
         >
           <span
-            className={`h-1.5 w-1.5 rounded-full ${
+            className={`h-2 w-2 rounded-full ${
               status === "active"
                 ? "bg-[#FFAA00] animate-pulse"
                 : status === "done"
@@ -96,17 +96,18 @@ export function AgentProfileCard({ id, status = "standby" }: AgentProfileProps) 
         </span>
       </div>
 
-      <p className="text-xs text-[#21164F]/85 mt-2.5 leading-relaxed">
-        {agent.description}
+      <p className="text-sm text-[#21164F]/90 mt-3 leading-relaxed">
+        {agent.responsibility}
       </p>
 
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {agent.responsibilities.map((r) => (
+      <div className="mt-3.5 grid grid-cols-3 gap-2">
+        {agent.capabilities.map((cap) => (
           <span
-            key={r}
-            className="rounded-md bg-[#FFFDF4] border border-[#ECE6D2] px-2 py-0.5 text-[10px] font-medium text-[#77758A]"
+            key={cap}
+            className="rounded-lg bg-[#FFFDF4] border border-[#ECE6D2] px-2.5 py-1.5 text-center text-xs font-medium text-[#21164F]/85 truncate"
+            title={cap}
           >
-            {r}
+            {cap}
           </span>
         ))}
       </div>

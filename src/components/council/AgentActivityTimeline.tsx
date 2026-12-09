@@ -16,27 +16,27 @@ interface AgentActivityTimelineProps {
 
 export function AgentActivityTimeline({ steps }: AgentActivityTimelineProps) {
   return (
-    <div className="rounded-2xl border border-[#ECE6D2] bg-white p-5 shadow-xs space-y-3">
-      <div className="flex items-center justify-between border-b border-[#ECE6D2] pb-2.5">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-[#21164F]">
+    <div className="rounded-2xl border border-[#ECE6D2] bg-white p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-[#ECE6D2] pb-3">
+        <h3 className="text-sm font-bold text-[#21164F]">
           Agent Activity Timeline
         </h3>
-        <span className="text-[11px] text-[#77758A]">Live Execution</span>
+        <span className="text-xs font-medium text-[#77758A]">Live Status</span>
       </div>
 
       <ol className="space-y-2.5">
         {steps.map((step, idx) => {
           const icon =
             step.status === "working" ? (
-              <Loader2 className="h-4 w-4 text-[#FFAA00] animate-spin shrink-0" />
+              <Loader2 className="h-4.5 w-4.5 text-[#FFAA00] animate-spin shrink-0" />
             ) : step.status === "completed" ? (
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600 shrink-0" />
             ) : step.status === "needs_revision" ? (
-              <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+              <AlertTriangle className="h-4.5 w-4.5 text-amber-600 shrink-0" />
             ) : step.status === "failed" ? (
-              <XCircle className="h-4 w-4 text-rose-600 shrink-0" />
+              <XCircle className="h-4.5 w-4.5 text-rose-600 shrink-0" />
             ) : (
-              <Circle className="h-4 w-4 text-slate-300 shrink-0" />
+              <Circle className="h-4.5 w-4.5 text-slate-300 shrink-0" />
             );
 
           const badgeText =
@@ -64,16 +64,16 @@ export function AgentActivityTimeline({ steps }: AgentActivityTimelineProps) {
           return (
             <li
               key={step.id}
-              className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 border transition ${
+              className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 border transition ${
                 step.status === "working"
                   ? "border-[#FFAA00] bg-amber-50/40"
-                  : "border-transparent bg-[#FFFDF4]/60"
+                  : "border-transparent bg-[#FFFDF4]/70"
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
                 {icon}
                 <span
-                  className={`text-xs font-medium truncate ${
+                  className={`text-xs sm:text-sm font-medium leading-snug ${
                     step.status === "waiting" ? "text-[#77758A]" : "text-[#21164F]"
                   }`}
                 >
@@ -81,7 +81,7 @@ export function AgentActivityTimeline({ steps }: AgentActivityTimelineProps) {
                 </span>
               </div>
               <span
-                className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold ${badgeClass}`}
+                className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${badgeClass}`}
               >
                 {badgeText}
               </span>

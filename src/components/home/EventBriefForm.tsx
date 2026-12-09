@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Building2,
   Calendar,
+  Check,
   Flame,
   GraduationCap,
   Home,
@@ -134,14 +135,14 @@ export function EventBriefForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-[#ECE6D2] bg-white p-5 sm:p-7 shadow-sm space-y-6"
+      className="rounded-2xl border border-[#ECE6D2] bg-white p-6 sm:p-8 shadow-sm space-y-7"
     >
-      <div className="border-b border-[#ECE6D2] pb-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="border-b border-[#ECE6D2] pb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#21164F]">
+          <h2 className="text-2xl font-bold text-[#21164F] tracking-tight">
             Let&apos;s set the stage.
           </h2>
-          <p className="text-xs sm:text-sm text-[#77758A] mt-1">
+          <p className="text-sm text-[#77758A] mt-1.5 leading-relaxed">
             Tell the Council what you&apos;re planning. Nuksdaar will challenge unrealistic assumptions before the planning begins.
           </p>
         </div>
@@ -149,20 +150,20 @@ export function EventBriefForm({
           type="button"
           onClick={onPreChallenge}
           disabled={!isFormValid || loading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#ECE6D2] bg-[#FFFDF4] hover:bg-amber-50 px-3 py-1.5 text-xs font-semibold text-[#21164F] transition disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] hover:bg-amber-50 px-3.5 py-2 text-xs font-semibold text-[#21164F] transition disabled:opacity-50"
         >
-          <Flame className="h-3.5 w-3.5 text-[#FFAA00]" />
+          <Flame className="h-4 w-4 text-[#FFAA00]" />
           Quick Input Check
         </button>
       </div>
 
       {/* Group 1 — Event Details */}
-      <div className="space-y-3">
-        <div className="text-xs font-bold uppercase tracking-wider text-[#77758A]">
+      <div className="space-y-4">
+        <div className="text-sm font-bold text-[#21164F]">
           1. Event Details
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {EVENT_TYPE_OPTIONS.map(({ value, label, icon: Icon }) => {
             const selected = input.eventType === value;
             return (
@@ -170,40 +171,47 @@ export function EventBriefForm({
                 key={value}
                 type="button"
                 onClick={() => onChange({ ...input, eventType: value })}
-                className={`flex items-center gap-2.5 rounded-xl border p-3 text-left transition ${
+                className={`relative flex items-center gap-3 rounded-xl border p-3.5 text-left transition ${
                   selected
-                    ? "border-[#21164F] bg-[#21164F] text-white shadow-xs"
-                    : "border-[#ECE6D2] bg-[#FFFDF4]/70 text-[#21164F] hover:border-[#FFAA00]"
+                    ? "border-[#21164F] bg-[#21164F] text-white ring-2 ring-[#FFAA00]/60 shadow-sm"
+                    : "border-[#ECE6D2] bg-[#FFFDF4] text-[#21164F] hover:border-[#FFAA00]"
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 ${
+                  className={`h-4.5 w-4.5 shrink-0 ${
                     selected ? "text-[#FFAA00]" : "text-[#77758A]"
                   }`}
                 />
-                <span className="text-xs font-semibold leading-tight">{label}</span>
+                <span className="text-xs sm:text-sm font-semibold leading-snug">
+                  {label}
+                </span>
+                {selected && (
+                  <span className="ml-auto h-4 w-4 rounded-full bg-[#FFAA00] text-[#171039] flex items-center justify-center shrink-0">
+                    <Check className="h-2.5 w-2.5 stroke-[3]" />
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
           <label className="block">
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-[#21164F] mb-1.5">
-              <Calendar className="h-3.5 w-3.5 text-[#77758A]" /> Event Date
+            <span className="flex items-center gap-2 text-xs font-semibold text-[#21164F] mb-2">
+              <Calendar className="h-4 w-4 text-[#77758A]" /> Event Date
             </span>
             <input
               type="date"
               required
               value={input.date}
               onChange={(e) => onChange({ ...input, date: e.target.value })}
-              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-3.5 py-2.5 text-sm font-medium text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-4 py-3 text-sm font-medium text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
             />
           </label>
 
           <label className="block">
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-[#21164F] mb-1.5">
-              <MapPin className="h-3.5 w-3.5 text-[#77758A]" /> City
+            <span className="flex items-center gap-2 text-xs font-semibold text-[#21164F] mb-2">
+              <MapPin className="h-4 w-4 text-[#77758A]" /> City
             </span>
             <input
               type="text"
@@ -214,22 +222,22 @@ export function EventBriefForm({
                 onChange({ ...input, city, cityTier: inferCityTier(city) });
               }}
               placeholder="e.g. Pune, Jaipur, Mumbai"
-              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-3.5 py-2.5 text-sm font-medium text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-4 py-3 text-sm font-medium text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
             />
           </label>
         </div>
       </div>
 
       {/* Group 2 — Scale & Budget */}
-      <div className="space-y-3 pt-2 border-t border-[#ECE6D2]">
-        <div className="text-xs font-bold uppercase tracking-wider text-[#77758A]">
+      <div className="space-y-4 pt-5 border-t border-[#ECE6D2]">
+        <div className="text-sm font-bold text-[#21164F]">
           2. Scale &amp; Budget
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <label className="block">
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-[#21164F] mb-1.5">
-              <IndianRupee className="h-3.5 w-3.5 text-[#77758A]" /> Budget Cap (INR)
+            <span className="flex items-center gap-2 text-xs font-semibold text-[#21164F] mb-2">
+              <IndianRupee className="h-4 w-4 text-[#77758A]" /> Budget Cap (INR)
             </span>
             <input
               type="number"
@@ -240,16 +248,16 @@ export function EventBriefForm({
               onChange={(e) =>
                 onChange({ ...input, budgetInr: Math.max(0, Number(e.target.value)) })
               }
-              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-3.5 py-2.5 text-sm font-mono font-bold text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-4 py-3 text-sm font-mono font-bold text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
             />
-            <span className="block text-[11px] font-semibold text-[#21164F]/70 mt-1">
+            <span className="block text-xs font-semibold text-[#21164F]/75 mt-1.5">
               {formatInr(input.budgetInr)}
             </span>
           </label>
 
           <label className="block">
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-[#21164F] mb-1.5">
-              <Users className="h-3.5 w-3.5 text-[#77758A]" /> Expected Guests
+            <span className="flex items-center gap-2 text-xs font-semibold text-[#21164F] mb-2">
+              <Users className="h-4 w-4 text-[#77758A]" /> Expected Guests
             </span>
             <input
               type="number"
@@ -259,12 +267,12 @@ export function EventBriefForm({
               onChange={(e) =>
                 onChange({ ...input, guests: Math.max(1, Number(e.target.value)) })
               }
-              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-3.5 py-2.5 text-sm font-mono font-bold text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-4 py-3 text-sm font-mono font-bold text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
             />
           </label>
 
           <label className="block">
-            <span className="text-xs font-semibold text-[#21164F] block mb-1.5">
+            <span className="text-xs font-semibold text-[#21164F] block mb-2">
               City Tier
             </span>
             <select
@@ -272,7 +280,7 @@ export function EventBriefForm({
               onChange={(e) =>
                 onChange({ ...input, cityTier: e.target.value as CityTier })
               }
-              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-3.5 py-2.5 text-sm font-medium text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-4 py-3 text-sm font-medium text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
             >
               <option value="Tier 1">Tier 1 (Metro)</option>
               <option value="Tier 2">Tier 2</option>
@@ -281,41 +289,40 @@ export function EventBriefForm({
           </label>
         </div>
 
-        <p className="text-[11px] text-[#77758A]">
+        <p className="text-xs text-[#77758A]">
           Your budget is the maximum spending limit, not a spending target.
         </p>
 
-        {/* Budget Benchmark Component */}
-        <div className="rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] p-4 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        {/* Budget Benchmark Comparison Card */}
+        <div className="rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] p-4 sm:p-5 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             <div>
-              <span className="font-semibold text-[#21164F]">Rate-Card Benchmark: </span>
-              <span className="font-mono font-bold text-[#21164F]">
+              <span className="block text-xs text-[#77758A]">Estimated Benchmark</span>
+              <span className="text-base font-mono font-bold text-[#21164F]">
                 {formatInr(benchmarkInr)}
               </span>
-              <span className="text-[#77758A]"> (est.)</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div>
+              <span className="block text-xs text-[#77758A]">Your Budget Cap</span>
+              <span className="text-base font-mono font-bold text-[#21164F]">
+                {formatInr(input.budgetInr)}
+              </span>
+            </div>
+            <div className="sm:text-right">
+              <span className="block text-xs text-[#77758A]">Difference</span>
               <span
-                className={`font-mono font-bold ${
+                className={`text-sm font-mono font-bold ${
                   isUnderBenchmark ? "text-amber-700" : "text-emerald-700"
                 }`}
               >
                 {isUnderBenchmark
-                  ? `${formatInr(Math.abs(budgetDiff))} below benchmark`
+                  ? `-${formatInr(Math.abs(budgetDiff))} below`
                   : `+${formatInr(budgetDiff)} headroom`}
               </span>
-              <button
-                type="button"
-                onClick={onOpenRateCard}
-                className="text-xs font-bold text-[#21164F] underline decoration-[#FFAA00] underline-offset-2 hover:text-[#171039]"
-              >
-                Edit Rate Card
-              </button>
             </div>
           </div>
 
-          <div className="h-2 w-full rounded-full bg-[#ECE6D2] overflow-hidden">
+          <div className="h-2.5 w-full rounded-full bg-[#ECE6D2] overflow-hidden">
             <div
               className={`h-full rounded-full transition-all ${
                 isUnderBenchmark ? "bg-[#FFAA00]" : "bg-emerald-600"
@@ -325,32 +332,39 @@ export function EventBriefForm({
           </div>
 
           {isUnderBenchmark && (
-            <div className="flex items-start gap-2 text-[11px] text-amber-800 pt-0.5">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#FFAA00]" />
+            <div className="flex items-start gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[#FFAA00]" />
               <span>
-                Your budget cap is below the estimated {input.cityTier} benchmark. Nuksdaar may challenge catering or venue costs unless you edit rate-card assumptions.
+                Your cap is below the estimated {input.cityTier} benchmark. Nuksdaar may challenge catering or venue costs unless you adjust assumptions.
               </span>
             </div>
           )}
 
-          <p className="text-[10px] text-[#77758A]">
-            Rate-card prices are editable planning estimates, not actual vendor quotations.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#77758A]">
+            <span>Rate-card values are editable planning estimates, not vendor quotes.</span>
+            <button
+              type="button"
+              onClick={onOpenRateCard}
+              className="font-bold text-[#21164F] underline decoration-[#FFAA00] underline-offset-2 hover:text-[#171039]"
+            >
+              Edit Rate Card
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Group 3 — Venue & Environment */}
-      <div className="space-y-3 pt-2 border-t border-[#ECE6D2]">
-        <div className="text-xs font-bold uppercase tracking-wider text-[#77758A]">
+      <div className="space-y-4 pt-5 border-t border-[#ECE6D2]">
+        <div className="text-sm font-bold text-[#21164F]">
           3. Venue &amp; Environment
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
           <div>
-            <span className="text-xs font-semibold text-[#21164F] block mb-1.5">
+            <span className="text-xs font-semibold text-[#21164F] block mb-2">
               Setting
             </span>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2.5">
               {(
                 [
                   { value: "indoor", label: "Indoor", icon: Building2 },
@@ -364,13 +378,13 @@ export function EventBriefForm({
                     key={value}
                     type="button"
                     onClick={() => onChange({ ...input, setting: value as EventSetting })}
-                    className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 px-2 text-xs font-semibold transition ${
+                    className={`flex items-center justify-center gap-1.5 rounded-xl border py-3 px-2.5 text-xs sm:text-sm font-semibold transition ${
                       active
-                        ? "border-[#21164F] bg-[#21164F] text-white"
+                        ? "border-[#21164F] bg-[#21164F] text-white shadow-xs"
                         : "border-[#ECE6D2] bg-[#FFFDF4] text-[#21164F] hover:border-[#FFAA00]"
                     }`}
                   >
-                    <Icon className={`h-3.5 w-3.5 ${active ? "text-[#FFAA00]" : "text-[#77758A]"}`} />
+                    <Icon className={`h-4 w-4 ${active ? "text-[#FFAA00]" : "text-[#77758A]"}`} />
                     {label}
                   </button>
                 );
@@ -379,7 +393,7 @@ export function EventBriefForm({
           </div>
 
           <label className="block">
-            <span className="text-xs font-semibold text-[#21164F] block mb-1.5">
+            <span className="text-xs font-semibold text-[#21164F] block mb-2">
               Venue Capacity (Optional)
             </span>
             <input
@@ -393,22 +407,22 @@ export function EventBriefForm({
                 })
               }
               placeholder="Leave blank if unknown"
-              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-3.5 py-2.5 text-sm font-mono text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-4 py-3 text-sm font-mono text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
             />
           </label>
         </div>
       </div>
 
       {/* Group 4 — Special Instructions */}
-      <div className="space-y-2 pt-2 border-t border-[#ECE6D2]">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#77758A]">
+      <div className="space-y-3 pt-5 border-t border-[#ECE6D2]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm font-bold text-[#21164F]">
             4. Special Instructions
           </span>
           <button
             type="button"
             onClick={handleVoiceInput}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition ${
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border transition ${
               listening
                 ? "bg-rose-600 text-white border-rose-700 animate-pulse"
                 : "bg-[#FFFDF4] text-[#21164F] border-[#ECE6D2] hover:border-[#FFAA00]"
@@ -416,45 +430,45 @@ export function EventBriefForm({
           >
             {listening ? (
               <>
-                <MicOff className="h-3 w-3" /> Listening...
+                <MicOff className="h-3.5 w-3.5" /> Listening...
               </>
             ) : (
               <>
-                <Mic className="h-3 w-3 text-[#FFAA00]" /> Voice Brief (EN/Hinglish)
+                <Mic className="h-3.5 w-3.5 text-[#FFAA00]" /> Voice Brief (EN/Hinglish)
               </>
             )}
           </button>
         </div>
 
         <textarea
-          rows={3}
+          rows={4}
           maxLength={600}
           value={input.notes ?? ""}
           onChange={(e) => onChange({ ...input, notes: e.target.value })}
           placeholder="Tell the Council about your event vision, activities, food preferences, special requirements, or anything it should consider..."
-          className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-3.5 py-3 text-sm text-[#21164F] placeholder:text-[#77758A]/70 focus:border-[#21164F] focus:bg-white focus:outline-none"
+          className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-4 py-3.5 text-sm text-[#21164F] leading-relaxed placeholder:text-[#77758A]/75 focus:border-[#21164F] focus:bg-white focus:outline-none"
         />
-        <div className="flex items-center justify-between text-[11px] text-[#77758A]">
+        <div className="flex items-center justify-between text-xs text-[#77758A]">
           <span>{voiceError ?? "Supports English and Hinglish instructions."}</span>
           <span className="font-mono">{notesLength} / 600</span>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs font-semibold text-rose-800">
+        <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm font-semibold text-rose-800">
           {errorMsg}
         </div>
       )}
 
-      {/* Primary CTA */}
-      <div className="pt-2 space-y-2">
+      {/* Prominent Primary CTA */}
+      <div className="pt-2 space-y-2.5">
         <button
           type="submit"
           disabled={!isFormValid || loading}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#21164F] hover:bg-[#171039] active:scale-[0.99] text-[#FFAA00] font-bold px-6 py-3.5 text-sm sm:text-base shadow-md transition disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#21164F] hover:bg-[#171039] active:scale-[0.99] text-[#FFAA00] font-bold px-6 py-4 text-base shadow-lg transition disabled:opacity-50"
         >
           <span>{loading ? "Convening the Council..." : "Convene the Council"}</span>
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-5 w-5" />
         </button>
         <p className="text-center text-xs text-[#77758A]">
           Let the agents challenge, plan, and stress-test your event.
