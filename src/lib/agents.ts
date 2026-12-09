@@ -18,6 +18,13 @@ import { computeRoundDiff, runInputValidators, runPlanValidators } from "./valid
 const MAX_ROUNDS = 3;
 const MODEL_NAME = "gemini-2.5-flash";
 
+export type CouncilStreamEvent =
+  | { type: "stage"; stage: "input_challenge" | "sutradhar" | "karyakarta" | "validators" | "nuksdaar" | "approval"; status: "working" | "completed" | "needs_revision" | "failed"; round: number; detail?: string }
+  | { type: "challenge"; payload: NuksdaarOutput }
+  | { type: "round"; payload: CouncilRoundLog }
+  | { type: "complete"; payload: PlanRecord }
+  | { type: "error"; message: string };
+
 function loadPrompt(filename: string): string {
   const fullPath = path.join(process.cwd(), "prompts", filename);
   return fs.readFileSync(fullPath, "utf-8");
@@ -123,12 +130,24 @@ export async function runInputChallenge(
 export async function runCouncilLoop(
   input: EventInput,
   rateCard: RateCardEntry[],
-  onRound?: (log: CouncilRoundLog) => Promise<void> | void
+  onProgress?: (event: CouncilStreamEvent) => Promise<void> | void
 ): Promise<PlanRecord> {
+  const emit = async (event: CouncilStreamEvent) => {
+    if (onProgress) await onProgress(event);
+  };
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    // Graceful fallback to clearly labeled Sample plan if no API key is configured
-    return buildSamplePlanRecord(input);
+    await emit({ type: "stage", stage: "input_challenge", status: "working", round: 1 });
+    const sample = buildSamplePlanRecord(input);
+    await emit({ type: "challenge", payload: sample.inputChallenge });
+    await emit({ type: "stage", stage: "input_challenge", status: "completed", round: 1 });
+    for (const r of sample.rounds) {
+      await emit({ type: "round", payload: r });
+    }
+    await emit({ type: "stage", stage: "approval", status: "completed", round: sample.rounds.length });
+    await emit({ type: "complete", payload: sample });
+    return sample;
   }
 
   const ai = new GoogleGenAI({ apiKey });
@@ -136,7 +155,16 @@ export async function runCouncilLoop(
   const karyakartaPrompt = loadPrompt("karyakarta.md");
   const nuksdaarPrompt = loadPrompt("nuksdaar.md");
 
+  await emit({ type: "stage", stage: "input_challenge", status: "working", round: 1 });
   const inputChallenge = await runInputChallenge(input, rateCard);
+  await emit({ type: "challenge", payload: inputChallenge });
+  await emit({
+    type: "stage",
+    stage: "input_challenge",
+    status: inputChallenge.approved ? "completed" : "needs_revision",
+    round: 1,
+  });
+
   const rateEntry = lookupRateCard(rateCard, input.eventType, input.cityTier);
 
   const rounds: CouncilRoundLog[] = [];
@@ -144,7 +172,7 @@ export async function runCouncilLoop(
   let prevReview: NuksdaarOutput | null = null;
 
   for (let round = 1; round <= MAX_ROUNDS; round++) {
-    // 1. Sutradhar (Mastermind) — 1 Gemini call
+    await emit({ type: "stage", stage: "sutradhar", status: "working", round });
     const sutradhar: SutradharOutput = await callGeminiJson<SutradharOutput>(
       ai,
       sutradharPrompt,
@@ -156,8 +184,9 @@ export async function runCouncilLoop(
         previousObjections: prevReview?.objections ?? [],
       }
     );
+    await emit({ type: "stage", stage: "sutradhar", status: "completed", round });
 
-    // 2. Karyakarta (Workhorse) — 1 Gemini call
+    await emit({ type: "stage", stage: "karyakarta", status: "working", round });
     const karyakarta: KaryakartaOutput = await callGeminiJson<KaryakartaOutput>(
       ai,
       karyakartaPrompt,
@@ -179,14 +208,22 @@ export async function runCouncilLoop(
       is_estimate: true,
     }));
     karyakarta.budget.total = karyakarta.budget.items.reduce((s, i) => s + i.amount, 0);
+    await emit({ type: "stage", stage: "karyakarta", status: "completed", round });
 
-    // 3. Deterministic Code Validators + Nuksdaar AI Risk Review — 1 Gemini call
+    await emit({ type: "stage", stage: "validators", status: "working", round });
     const { capacityStatus, checks, objections: codeObjections } = runPlanValidators(
       input,
       karyakarta,
       rateCard
     );
+    await emit({
+      type: "stage",
+      stage: "validators",
+      status: checks.some((c) => !c.passed) ? "needs_revision" : "completed",
+      round,
+    });
 
+    await emit({ type: "stage", stage: "nuksdaar", status: "working", round });
     const aiReview = await callGeminiJson<NuksdaarOutput>(ai, nuksdaarPrompt, {
       mode: "plan_review",
       round,
@@ -213,11 +250,22 @@ export async function runCouncilLoop(
       approved,
       capacity_status: capacityStatus,
       code_checks: checks,
-      objections: approved ? mergedObjections.filter((o) => o.severity === "warning") : mergedObjections,
+      objections: approved
+        ? mergedObjections.filter((o) => o.severity === "warning")
+        : mergedObjections,
     };
 
+    await emit({
+      type: "stage",
+      stage: "nuksdaar",
+      status: approved ? "completed" : "needs_revision",
+      round,
+    });
+
     const diffFromPrev =
-      prevPlan && prevReview ? computeRoundDiff(prevPlan, karyakarta, prevReview.objections) : null;
+      prevPlan && prevReview
+        ? computeRoundDiff(prevPlan, karyakarta, prevReview.objections)
+        : null;
 
     const log: CouncilRoundLog = {
       round,
@@ -229,7 +277,7 @@ export async function runCouncilLoop(
     };
 
     rounds.push(log);
-    if (onRound) await onRound(log);
+    await emit({ type: "round", payload: log });
 
     prevPlan = karyakarta;
     prevReview = nuksdaar;
@@ -242,7 +290,7 @@ export async function runCouncilLoop(
   const slug = `${input.eventType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${id.slice(0, 6)}`;
   const simulation = runResilienceSimulation(id, input, finalRound.karyakarta);
 
-  return {
+  const record: PlanRecord = {
     id,
     slug,
     status: finalRound.nuksdaar.approved ? "approved" : "not_approved",
@@ -256,4 +304,14 @@ export async function runCouncilLoop(
     simulation,
     createdAt: new Date().toISOString(),
   };
+
+  await emit({
+    type: "stage",
+    stage: "approval",
+    status: record.status === "approved" ? "completed" : "needs_revision",
+    round: rounds.length,
+  });
+  await emit({ type: "complete", payload: record });
+
+  return record;
 }

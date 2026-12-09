@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { CouncilRoom } from "@/components/CouncilRoom";
+import { EventBlueprint } from "@/components/blueprint/EventBlueprint";
+import { Header } from "@/components/layout/Header";
 import { buildSamplePlanRecord } from "@/lib/sample-plan";
 import { getPlanRecord } from "@/lib/supabase";
 
@@ -12,24 +13,26 @@ async function SharePlanContent({ params }: { params: Promise<{ slug: string }> 
 
   if (!plan) {
     return (
-      <div className="rounded-2xl border border-amber-200 bg-white p-8 text-center space-y-3">
-        <h2 className="text-xl font-extrabold text-[#1A1446]">
-          Shared Plan Not Found
-        </h2>
-        <p className="text-sm text-slate-600">
-          This plan may have expired from temporary memory (configure Supabase for permanent share links).
-        </p>
-        <Link
-          href="/"
-          className="inline-block rounded-xl bg-[#1A1446] text-amber-300 font-bold px-4 py-2 text-xs"
-        >
-          Back to Planner Studio
-        </Link>
+      <div className="max-w-3xl mx-auto px-4 py-12">
+        <div className="rounded-2xl border border-[#ECE6D2] bg-white p-8 text-center space-y-3 shadow-xs">
+          <h2 className="text-xl font-bold text-[#21164F]">
+            Shared Plan Not Found
+          </h2>
+          <p className="text-sm text-[#77758A]">
+            This plan may have expired from temporary memory (configure Supabase for permanent share links).
+          </p>
+          <Link
+            href="/"
+            className="inline-block rounded-xl bg-[#21164F] text-[#FFAA00] font-bold px-5 py-2.5 text-xs"
+          >
+            Back to Planner Studio
+          </Link>
+        </div>
       </div>
     );
   }
 
-  return <CouncilRoom plan={plan} />;
+  return <EventBlueprint plan={plan} />;
 }
 
 export default function SharePlanPage(props: {
@@ -37,29 +40,12 @@ export default function SharePlanPage(props: {
 }) {
   return (
     <div className="min-h-screen flex flex-col">
-      <div className="h-2 w-full festive-border" />
-      <header className="bg-[#1A1446] text-white border-b border-amber-500/40">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div>
-            <Link href="/" className="text-lg font-black text-amber-300">
-              Jugaad Council
-            </Link>
-            <p className="text-xs text-indigo-200 italic">Shared War-Room Report</p>
-          </div>
-          <Link
-            href="/"
-            className="rounded-xl bg-amber-500 hover:bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-[#1A1446]"
-          >
-            Plan Your Event
-          </Link>
-        </div>
-      </header>
-
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+      <Header />
+      <main className="flex-1">
         <Suspense
           fallback={
-            <div className="rounded-2xl border border-amber-200 bg-white p-8 text-center text-sm font-semibold text-[#1A1446]">
-              Loading War-Room Report...
+            <div className="max-w-7xl mx-auto px-4 py-12 text-center text-sm font-semibold text-[#21164F]">
+              Loading Shared Event Blueprint...
             </div>
           }
         >

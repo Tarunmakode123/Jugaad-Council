@@ -7,7 +7,7 @@ export type EventType =
   | "House Party";
 
 export type CityTier = "Tier 1" | "Tier 2" | "Tier 3";
-export type EventSetting = "indoor" | "outdoor";
+export type EventSetting = "indoor" | "outdoor" | "mixed";
 
 export interface EventInput {
   eventType: EventType;

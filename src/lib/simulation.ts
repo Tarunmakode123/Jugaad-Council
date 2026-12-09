@@ -68,7 +68,7 @@ export function runResilienceSimulation(
     {
       category: "weather",
       label: "Unexpected Rain / Heatwave",
-      weight: input.setting === "outdoor" ? 22 : 6,
+      weight: input.setting === "outdoor" ? 22 : input.setting === "mixed" ? 14 : 6,
       mitigationHint: "Add waterproof shamiana/tarp or indoor fallback hall to checklist.",
       checkMitigated: (inp, _p, r) =>
         inp.setting === "indoor" ? r() < 0.96 : hasRainBackup && r() < 0.88,

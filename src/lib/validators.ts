@@ -244,7 +244,7 @@ export function runPlanValidators(
   const checklistText = plan.checklist.map((c) => c.item.toLowerCase()).join(" | ");
   const missingChecklist: string[] = [];
 
-  if (input.setting === "outdoor") {
+  if (input.setting === "outdoor" || input.setting === "mixed") {
     const hasRain = /(rain|weather|tarp|pandal|tent|umbrella|covered|shamiana|backup)/.test(
       checklistText
     );

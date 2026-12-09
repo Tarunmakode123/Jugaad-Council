@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { runCouncilLoop } from "@/lib/agents";
+import { CouncilStreamEvent, runCouncilLoop } from "@/lib/agents";
 import { DEFAULT_RATE_CARD } from "@/lib/rate-card";
 import { buildSamplePlanRecord } from "@/lib/sample-plan";
 import { savePlanRecord } from "@/lib/supabase";
 import { EventInput, RateCardEntry } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
+  const isStream = req.nextUrl.searchParams.get("stream") === "1";
+
   try {
     const body = (await req.json()) as {
       input: EventInput;
@@ -13,12 +15,54 @@ export async function POST(req: NextRequest) {
       useSample?: boolean;
     };
 
-    const plan = body.useSample
-      ? buildSamplePlanRecord(body.input)
-      : await runCouncilLoop(body.input, body.rateCard ?? DEFAULT_RATE_CARD);
+    if (!isStream) {
+      const plan = body.useSample
+        ? buildSamplePlanRecord(body.input)
+        : await runCouncilLoop(body.input, body.rateCard ?? DEFAULT_RATE_CARD);
+      await savePlanRecord(plan);
+      return NextResponse.json(plan);
+    }
 
-    await savePlanRecord(plan);
-    return NextResponse.json(plan);
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const send = (ev: CouncilStreamEvent) => {
+          controller.enqueue(encoder.encode(JSON.stringify(ev) + "\n"));
+        };
+        try {
+          if (body.useSample) {
+            const sample = buildSamplePlanRecord(body.input);
+            await savePlanRecord(sample);
+            send({ type: "challenge", payload: sample.inputChallenge });
+            for (const r of sample.rounds) send({ type: "round", payload: r });
+            send({ type: "complete", payload: sample });
+          } else {
+            const plan = await runCouncilLoop(
+              body.input,
+              body.rateCard ?? DEFAULT_RATE_CARD,
+              async (ev) => {
+                send(ev);
+              }
+            );
+            await savePlanRecord(plan);
+          }
+        } catch (err) {
+          send({
+            type: "error",
+            message: err instanceof Error ? err.message : "Council loop failed",
+          });
+        } finally {
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+      },
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Council loop failed" },

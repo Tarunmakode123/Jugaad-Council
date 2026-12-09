@@ -1,0 +1,157 @@
+"use client";
+
+import { ArrowRight, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { useState } from "react";
+import { CouncilRoundLog, EventInput, PlanRecord } from "@/lib/types";
+import { AgentActivityTimeline, TimelineStep } from "./AgentActivityTimeline";
+import { AgentMessageCard } from "./AgentMessageCard";
+import { RoundComparison } from "./RoundComparison";
+
+interface CouncilRoomViewProps {
+  input: EventInput;
+  steps: TimelineStep[];
+  currentRound: number;
+  rounds: CouncilRoundLog[];
+  completedPlan: PlanRecord | null;
+  errorMsg: string | null;
+  onViewBlueprint: () => void;
+}
+
+export function CouncilRoomView({
+  input,
+  steps,
+  currentRound,
+  rounds,
+  completedPlan,
+  errorMsg,
+  onViewBlueprint,
+}: CouncilRoomViewProps) {
+  const [speaking, setSpeaking] = useState(false);
+
+  const completedCount = steps.filter((s) => s.status === "completed").length;
+  const progressPct = Math.round((completedCount / steps.length) * 100);
+
+  const handleSpeakDebate = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    const lines = rounds.map(
+      (r) =>
+        `Round ${r.round}. Sutradhar: ${r.sutradhar.brief_to_workhorse}. Karyakarta planned ${r.karyakarta.budget.total} rupees. Nuksdaar ${
+          r.nuksdaar.approved
+            ? "approved the plan."
+            : "objected: " + r.nuksdaar.objections.map((o) => o.issue).join(". ")
+        }`
+    );
+    const utter = new SpeechSynthesisUtterance(lines.join(" "));
+    utter.lang = "en-IN";
+    utter.onend = () => setSpeaking(false);
+    utter.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utter);
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      {/* Council Room Header */}
+      <div className="rounded-2xl bg-[#171039] text-white p-5 sm:p-6 shadow-lg border border-[#21164F]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#FFAA00] px-2.5 py-0.5 text-[11px] font-bold text-[#171039]">
+                Round {currentRound} of 3
+              </span>
+              {completedPlan?.isSample && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-white/10 border border-white/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#F4D96A]">
+                  <Sparkles className="h-3 w-3" /> Demonstration Sample Data
+                </span>
+              )}
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              Jugaad Council is in session.
+            </h1>
+            <p className="text-xs sm:text-sm text-indigo-200 mt-0.5">
+              {input.eventType} • {input.city} ({input.cityTier}) • {input.guests} guests
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {rounds.length > 0 && (
+              <button
+                type="button"
+                onClick={handleSpeakDebate}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold text-white border border-white/15 transition"
+              >
+                {speaking ? (
+                  <>
+                    <VolumeX className="h-4 w-4 text-[#FFAA00]" /> Stop Audio
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="h-4 w-4 text-[#FFAA00]" /> Hear Debate
+                  </>
+                )}
+              </button>
+            )}
+
+            {completedPlan && (
+              <button
+                type="button"
+                onClick={onViewBlueprint}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FFAA00] hover:bg-[#f5b638] text-[#171039] font-bold px-4 py-2 text-xs sm:text-sm shadow-sm transition"
+              >
+                View Final Blueprint <ArrowRight className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Overall Progress Bar */}
+        <div className="mt-4 space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] text-indigo-200">
+            <span>Council Workflow Progress</span>
+            <span className="font-mono font-bold text-[#FFAA00]">{progressPct}%</span>
+          </div>
+          <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+            <div
+              className="h-full bg-[#FFAA00] transition-all duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {errorMsg && (
+        <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm font-semibold text-rose-800">
+          {errorMsg}
+        </div>
+      )}
+
+      {/* Two-Column Council Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-4 space-y-4">
+          <AgentActivityTimeline steps={steps} />
+          <RoundComparison rounds={rounds} />
+        </div>
+
+        <div className="lg:col-span-8 space-y-5">
+          {rounds.length === 0 ? (
+            <div className="rounded-2xl border border-[#ECE6D2] bg-white p-8 text-center space-y-2">
+              <div className="text-sm font-bold text-[#21164F]">
+                Agents are deliberating...
+              </div>
+              <p className="text-xs text-[#77758A]">
+                Messages from Sutradhar, Karyakarta, and Nuksdaar will appear here as each stage completes.
+              </p>
+            </div>
+          ) : (
+            rounds.map((r) => <AgentMessageCard key={r.round} roundLog={r} />)
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
