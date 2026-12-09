@@ -22,7 +22,16 @@ export function getGeminiApiKeys(): string[] {
   return [...new Set(candidates)];
 }
 
-function isQuotaOrRateError(err: unknown): boolean {
+export class GeminiRateLimitError extends Error {
+  constructor(
+    message = "Gemini AI rate limit exceeded on all configured API keys. Please wait ~30 seconds and try again, or try the Sample Plan."
+  ) {
+    super(message);
+    this.name = "GeminiRateLimitError";
+  }
+}
+
+export function isQuotaOrRateError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return /429|RESOURCE_EXHAUSTED|quota|rate limit/i.test(msg);
 }
@@ -49,14 +58,18 @@ export async function generateGeminiWithFailover(options: {
       return response.text ?? "";
     } catch (err) {
       lastErr = err;
-      if (isQuotaOrRateError(err) && i < keys.length - 1) {
-        continue; // rotate to next key
+      if (isQuotaOrRateError(err)) {
+        if (i < keys.length - 1) {
+          continue; // rotate to next key
+        }
+        throw new GeminiRateLimitError();
       }
-      if (!isQuotaOrRateError(err)) {
-        throw err;
-      }
+      throw err;
     }
   }
 
+  if (isQuotaOrRateError(lastErr)) {
+    throw new GeminiRateLimitError();
+  }
   throw lastErr;
 }

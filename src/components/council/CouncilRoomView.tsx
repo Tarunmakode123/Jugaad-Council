@@ -36,6 +36,7 @@ interface CouncilRoomViewProps {
   completedPlan: PlanRecord | null;
   errorMsg: string | null;
   onViewBlueprint: () => void;
+  onLoadSample?: () => void;
 }
 
 interface DebateUtterance {
@@ -53,6 +54,7 @@ export function CouncilRoomView({
   completedPlan,
   errorMsg,
   onViewBlueprint,
+  onLoadSample,
 }: CouncilRoomViewProps) {
   const { language, t } = useLanguage();
   const ttsLang: SarvamLanguageCode = language === "hi" ? "hi-IN" : "en-IN";
@@ -406,8 +408,19 @@ export function CouncilRoomView({
       </div>
 
       {errorMsg && (
-        <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm font-semibold text-rose-800">
-          {errorMsg}
+        <div className="rounded-2xl bg-rose-50 border border-rose-300 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-sm font-semibold text-rose-800">
+            {errorMsg}
+          </div>
+          {onLoadSample && (
+            <button
+              type="button"
+              onClick={onLoadSample}
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FFAA00] hover:bg-[#f5b638] px-4 py-2 text-xs font-bold text-[#171039] transition"
+            >
+              <Sparkles className="h-3.5 w-3.5" /> Load Sample Plan
+            </button>
+          )}
         </div>
       )}
 

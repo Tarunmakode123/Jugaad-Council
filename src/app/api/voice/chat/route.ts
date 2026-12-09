@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  GeminiRateLimitError,
   generateGeminiWithFailover,
   getGeminiApiKeys,
+  isQuotaOrRateError,
 } from "@/lib/gemini-client";
 import { inferCityTier } from "@/lib/rate-card";
 import {
@@ -169,11 +171,17 @@ Output ONLY valid JSON: { "reply": "...", "suggestedInput": { ... } | null }`;
       mimeType: audioBase64 ? "audio/wav" : null,
     });
   } catch (err) {
+    const isRateLimit =
+      err instanceof GeminiRateLimitError || isQuotaOrRateError(err);
     return NextResponse.json(
       {
-        error: err instanceof Error ? err.message : "Voice chat failed",
+        error: isRateLimit
+          ? "Gemini AI rate limit exceeded. Please wait ~30 seconds before sending another message."
+          : err instanceof Error
+            ? err.message
+            : "Voice chat failed",
       },
-      { status: 500 }
+      { status: isRateLimit ? 429 : 500 }
     );
   }
 }

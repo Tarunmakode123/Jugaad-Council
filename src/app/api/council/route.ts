@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CouncilStreamEvent, runCouncilLoop } from "@/lib/agents";
+import { GeminiRateLimitError, isQuotaOrRateError } from "@/lib/gemini-client";
 import { DEFAULT_RATE_CARD } from "@/lib/rate-card";
 import { buildSamplePlanRecord } from "@/lib/sample-plan";
 import { savePlanRecord } from "@/lib/supabase";
@@ -47,9 +48,15 @@ export async function POST(req: NextRequest) {
             await savePlanRecord(plan);
           }
         } catch (err) {
+          const isRateLimit =
+            err instanceof GeminiRateLimitError || isQuotaOrRateError(err);
           send({
             type: "error",
-            message: err instanceof Error ? err.message : "Council loop failed",
+            message: isRateLimit
+              ? "Gemini AI rate limit reached across all configured API keys. Please wait ~30 seconds and retry, or click Sample Plan."
+              : err instanceof Error
+                ? err.message
+                : "Council loop failed",
           });
         } finally {
           controller.close();

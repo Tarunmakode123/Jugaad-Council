@@ -264,6 +264,7 @@ export default function HomePage() {
             completedPlan={completedPlan}
             errorMsg={errorMsg}
             onViewBlueprint={() => setView("blueprint")}
+            onLoadSample={handleLoadSample}
           />
         )}
 
