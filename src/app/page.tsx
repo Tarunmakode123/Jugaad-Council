@@ -15,6 +15,7 @@ import { HowItWorksModal } from "@/components/shared/HowItWorksModal";
 import { useLanguage } from "@/components/shared/LanguageContext";
 import { PromptsModal } from "@/components/shared/PromptsModal";
 import { RateCardModal } from "@/components/shared/RateCardModal";
+import { VoiceChatDrawer } from "@/components/shared/VoiceChatDrawer";
 import type { CouncilStreamEvent } from "@/lib/agents";
 import { DEFAULT_RATE_CARD } from "@/lib/rate-card";
 import { buildSamplePlanRecord, SAMPLE_EVENT_INPUT } from "@/lib/sample-plan";
@@ -298,6 +299,12 @@ export default function HomePage() {
       <PromptsModal
         open={promptsOpen}
         onClose={() => setPromptsOpen(false)}
+      />
+
+      <VoiceChatDrawer
+        input={input}
+        onApplyInput={(patch) => setInput((prev) => ({ ...prev, ...patch }))}
+        plan={completedPlan}
       />
     </div>
   );
