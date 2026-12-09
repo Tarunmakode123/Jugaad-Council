@@ -1,16 +1,21 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, Compass, Hammer, RefreshCw, ShieldAlert } from "lucide-react";
+import { ArrowRight, CheckCircle2, Compass, Hammer, ShieldAlert, Sparkles, XCircle } from "lucide-react";
 import { useLanguage } from "@/components/shared/LanguageContext";
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onStartPlanning?: () => void;
+  onLoadSample?: () => void;
+}
+
+export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps) {
   const { t } = useLanguage();
 
   return (
-    <section className="border-b border-[#ECE6D2] bg-white/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-11">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-4">
+    <section className="border-b border-[#ECE6D2] bg-white/85">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5">
             <div className="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 rounded-lg border border-[#FFAA00]/45 bg-[#FFAA00]/10 px-3 py-1.5 text-xs font-semibold text-[#21164F]">
               <span>{t.heroSteps[0]}</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#FFAA00]" />
@@ -21,7 +26,7 @@ export function HeroSection() {
               <span>{t.heroSteps[3]}</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-[#21164F] leading-[1.15]">
+            <h1 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-tight text-[#21164F] leading-[1.13]">
               {t.heroTitleBefore}
               <span className="underline decoration-[#FFAA00] decoration-4 underline-offset-4">
                 {t.heroTitleHighlight}
@@ -29,77 +34,89 @@ export function HeroSection() {
               .
             </h1>
 
-            <p className="text-base text-[#77758A] max-w-xl leading-relaxed">
+            <p className="text-base sm:text-lg text-[#77758A] max-w-xl leading-relaxed">
               {t.heroSubtitle}
             </p>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={onStartPlanning}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#21164F] hover:bg-[#171039] text-[#FFAA00] font-bold px-6 py-3.5 text-sm sm:text-base shadow-md transition"
+              >
+                <span>Plan Your Event</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+
+              {onLoadSample && (
+                <button
+                  type="button"
+                  onClick={onLoadSample}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] hover:border-[#FFAA00] text-[#21164F] font-semibold px-5 py-3.5 text-sm sm:text-base transition"
+                >
+                  <Sparkles className="h-4 w-4 text-[#FFAA00]" />
+                  <span>Watch Sample Debate</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Connected Multi-Agent Workflow Composition */}
+          {/* Live Debate Snapshot Visual */}
           <div className="lg:col-span-6">
-            <div className="rounded-2xl bg-[#171039] p-5 sm:p-6 text-white shadow-lg border border-[#21164F] space-y-4">
-              <div className="flex items-center justify-between text-xs text-[#F4D96A] font-medium">
-                <span>{t.heroWorkflowLabel}</span>
-                <span className="inline-flex items-center gap-1.5 text-indigo-200">
-                  <RefreshCw className="h-3.5 w-3.5 text-[#FFAA00]" /> {t.heroMaxRounds}
+            <div className="rounded-2xl bg-[#171039] p-5 sm:p-6 text-white shadow-xl border border-[#21164F] space-y-4">
+              <div className="flex items-center justify-between text-xs text-[#F4D96A] font-semibold">
+                <span>Live Council Snapshot — Pune College Fest</span>
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] text-indigo-100">
+                  2 Rounds
                 </span>
               </div>
 
-              {/* Connected Nodes: Sutradhar -> Karyakarta -> Nuksdaar -> Improved Plan */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-stretch">
-                <div className="relative rounded-xl bg-[#21164F] border border-white/10 p-3.5 flex flex-col justify-between">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="h-7 w-7 rounded-lg bg-[#FFAA00]/15 text-[#FFAA00] flex items-center justify-center shrink-0">
-                      <Compass className="h-4 w-4" />
+              <div className="space-y-2.5 text-xs">
+                <div className="rounded-xl bg-[#21164F] border border-white/10 p-3 flex items-start gap-2.5">
+                  <Compass className="h-4 w-4 text-[#FFAA00] shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-[#F4D96A]">Sutradhar:</span>{" "}
+                    <span className="text-indigo-100">
+                      Split into stage, sound, catering, and permits under ₹1,50,000 cap.
                     </span>
-                    <span className="text-xs font-bold text-white">Sutradhar</span>
                   </div>
-                  <p className="text-xs text-indigo-200 leading-snug">
-                    Sets tasks &amp; timeline anchors
-                  </p>
                 </div>
 
-                <div className="relative rounded-xl bg-[#21164F] border border-white/10 p-3.5 flex flex-col justify-between">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="h-7 w-7 rounded-lg bg-indigo-400/15 text-indigo-300 flex items-center justify-center shrink-0">
-                      <Hammer className="h-4 w-4" />
+                <div className="rounded-xl bg-rose-950/50 border border-rose-400/30 p-3 flex items-start gap-2.5">
+                  <XCircle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-rose-300">Nuksdaar (Round 1 Objection):</span>{" "}
+                    <span className="text-rose-100">
+                      Draft overshoots cap by ₹4,000 and outdoor lawn has no rain or DG power backup.
                     </span>
-                    <span className="text-xs font-bold text-white">Karyakarta</span>
                   </div>
-                  <p className="text-xs text-indigo-200 leading-snug">
-                    Drafts budget &amp; schedule
-                  </p>
                 </div>
 
-                <div className="relative rounded-xl bg-[#21164F] border border-rose-400/30 p-3.5 flex flex-col justify-between">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="h-7 w-7 rounded-lg bg-rose-500/15 text-rose-300 flex items-center justify-center shrink-0">
-                      <ShieldAlert className="h-4 w-4" />
+                <div className="rounded-xl bg-emerald-950/50 border border-emerald-400/35 p-3 flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-emerald-300">Karyakarta (Round 2 Fix):</span>{" "}
+                    <span className="text-emerald-100">
+                      Trimmed decor 15%, added 12% contingency + waterproof canopy + 30kVA DG set.
                     </span>
-                    <span className="text-xs font-bold text-white">Nuksdaar</span>
                   </div>
-                  <p className="text-xs text-rose-200 leading-snug">
-                    Audits risks &amp; objects
-                  </p>
-                </div>
-
-                <div className="relative rounded-xl bg-emerald-950/60 border border-emerald-400/40 p-3.5 flex flex-col justify-between">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="h-7 w-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="h-4 w-4" />
-                    </span>
-                    <span className="text-xs font-bold text-emerald-200">Verified Plan</span>
-                  </div>
-                  <p className="text-xs text-emerald-100/90 leading-snug">
-                    200-trial survival score
-                  </p>
                 </div>
               </div>
 
-              <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-200">
-                <span>{t.heroFlowCaption}</span>
-                <span className="font-mono font-semibold text-[#FFAA00]">
-                  {t.heroHardCap}
-                </span>
+              {/* Connected 4-node strip */}
+              <div className="pt-3 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                <div className="flex items-center gap-1.5 text-indigo-200">
+                  <Compass className="h-3.5 w-3.5 text-[#FFAA00]" /> Sutradhar
+                </div>
+                <div className="flex items-center gap-1.5 text-indigo-200">
+                  <Hammer className="h-3.5 w-3.5 text-indigo-300" /> Karyakarta
+                </div>
+                <div className="flex items-center gap-1.5 text-indigo-200">
+                  <ShieldAlert className="h-3.5 w-3.5 text-rose-300" /> Nuksdaar
+                </div>
+                <div className="font-mono font-bold text-[#FFAA00] sm:text-right">
+                  200-Trial Score
+                </div>
               </div>
             </div>
           </div>

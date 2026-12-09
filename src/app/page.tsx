@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { EventBlueprint } from "@/components/blueprint/EventBlueprint";
 import { TimelineStep } from "@/components/council/AgentActivityTimeline";
 import { CouncilRoomView } from "@/components/council/CouncilRoomView";
+import { ComparisonSection } from "@/components/home/ComparisonSection";
 import { CouncilPreview } from "@/components/home/CouncilPreview";
 import { EventBriefForm } from "@/components/home/EventBriefForm";
 import { EventShowcaseSection } from "@/components/home/EventShowcaseSection";
@@ -197,8 +198,29 @@ export default function HomePage() {
       <main className="flex-1">
         {view === "form" && (
           <>
-            <HeroSection />
-            <div id="planner" className="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+            <HeroSection
+              onStartPlanning={() =>
+                document
+                  .getElementById("planner")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+              onLoadSample={handleLoadSample}
+            />
+            <ComparisonSection />
+            <div id="planner" className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#ECE6D2] pb-4">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#B47800]">
+                    Interactive Council Studio
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#21164F] mt-1">
+                    Configure Your Event Brief
+                  </h2>
+                </div>
+                <p className="text-xs sm:text-sm text-[#77758A]">
+                  Powered by Gemini 2.5 Flash • Sarvam AI Voice • Deterministic Validators
+                </p>
+              </div>
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div className="lg:col-span-7">
                   <EventBriefForm
