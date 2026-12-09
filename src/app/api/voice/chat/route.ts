@@ -1,7 +1,14 @@
-import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
+import {
+  generateGeminiWithFailover,
+  getGeminiApiKeys,
+} from "@/lib/gemini-client";
 import { inferCityTier } from "@/lib/rate-card";
-import { VoiceAgentId } from "@/lib/sarvam-voices";
+import {
+  resolveSarvamSpeaker,
+  SarvamLanguageCode,
+  VoiceAgentId,
+} from "@/lib/sarvam-voices";
 import { AppLanguage, EventInput, PlanRecord } from "@/lib/types";
 
 interface ChatHistoryItem {
@@ -12,6 +19,46 @@ interface ChatHistoryItem {
 interface VoiceChatResponse {
   reply: string;
   suggestedInput?: Partial<EventInput> | null;
+  audioBase64?: string | null;
+  mimeType?: string | null;
+}
+
+async function synthesizeSarvamAudio(
+  text: string,
+  language: AppLanguage | undefined,
+  agent: VoiceAgentId
+): Promise<string | null> {
+  const sarvamKey = process.env.SARVAM_API_KEY;
+  if (!sarvamKey || !text.trim()) return null;
+
+  const languageCode: SarvamLanguageCode = language === "hi" ? "hi-IN" : "en-IN";
+  const speaker = resolveSarvamSpeaker(agent, languageCode);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch("https://api.sarvam.ai/text-to-speech", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "api-subscription-key": sarvamKey,
+      },
+      body: JSON.stringify({
+        text: text.slice(0, 2400),
+        language_code: languageCode,
+        model: "bulbul:v4-flash",
+        speaker,
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { audios?: string[] };
+    return data.audios?.[0] ?? null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -23,6 +70,7 @@ export async function POST(req: NextRequest) {
       input?: EventInput;
       plan?: PlanRecord | null;
       history?: ChatHistoryItem[];
+      withAudio?: boolean;
     };
 
     const message = (body.message ?? "").trim();
@@ -42,15 +90,20 @@ export async function POST(req: NextRequest) {
           ? "Reply in natural Indian Hinglish (Hindi + English in Latin script)."
           : "Reply in crisp, friendly Indian English.";
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
+    if (getGeminiApiKeys().length === 0) {
+      const reply = `${agent.toUpperCase()}: Offline demo mode — configure GEMINI_API_KEY for live Q&A. Your current budget cap is ₹${body.input?.budgetInr?.toLocaleString("en-IN") ?? "1,50,000"}.`;
+      const audioBase64 =
+        body.withAudio !== false
+          ? await synthesizeSarvamAudio(reply, body.language, agent)
+          : null;
       return NextResponse.json<VoiceChatResponse>({
-        reply: `${agent.toUpperCase()}: Offline demo mode — configure GEMINI_API_KEY for live conversational Q&A. Your current budget cap is ₹${body.input?.budgetInr?.toLocaleString("en-IN") ?? "1,50,000"}.`,
+        reply,
         suggestedInput: null,
+        audioBase64,
+        mimeType: audioBase64 ? "audio/wav" : null,
       });
     }
 
-    const ai = new GoogleGenAI({ apiKey });
     const persona =
       agent === "sutradhar"
         ? "You are Sutradhar (सूत्रधार), the calm, strategic Mastermind of Jugaad Council."
@@ -60,8 +113,8 @@ export async function POST(req: NextRequest) {
 
     const systemInstruction = `${persona}
 ${langDirective}
-Keep your reply concise (2-4 sentences, under 450 characters) so it sounds great when spoken aloud.
-If the user describes an event (event type, city, budget in INR, guest count, indoor/outdoor, date, or notes), also extract a partial "suggestedInput" object to pre-fill the Event Brief Form; otherwise set "suggestedInput": null.
+Keep your reply concise (1-3 sentences, under 320 characters) so it speaks fast and naturally.
+If the user describes an event (event type, city, budget in INR, guest count, indoor/outdoor, date, or notes), extract a partial "suggestedInput" object to pre-fill the Event Brief Form; otherwise set "suggestedInput": null.
 Valid eventType values: "College Fest" | "Tech Workshop" | "Birthday Party" | "Wedding / Sangeet" | "Corporate Meetup" | "House Party".
 Valid setting values: "indoor" | "outdoor" | "mixed".
 Output ONLY valid JSON: { "reply": "...", "suggestedInput": { ... } | null }`;
@@ -81,30 +134,39 @@ Output ONLY valid JSON: { "reply": "...", "suggestedInput": { ... } | null }`;
       recentHistory: (body.history ?? []).slice(-4),
     };
 
-    const response = await ai.models.generateContent({
+    const rawText = await generateGeminiWithFailover({
       model: "gemini-2.5-flash",
       contents: JSON.stringify(contextPayload),
       config: {
         systemInstruction,
         responseMimeType: "application/json",
-        temperature: 0.5,
+        temperature: 0.4,
+        thinkingConfig: { thinkingBudget: 0 },
       },
     });
 
-    const raw = (response.text ?? "{}")
+    const cleaned = rawText
       .replace(/^```json\s*/i, "")
       .replace(/^```\s*/i, "")
       .replace(/```\s*$/i, "")
       .trim();
 
-    const parsed = JSON.parse(raw) as VoiceChatResponse;
+    const parsed = JSON.parse(cleaned) as VoiceChatResponse;
     if (parsed.suggestedInput?.city) {
       parsed.suggestedInput.cityTier = inferCityTier(parsed.suggestedInput.city);
     }
 
+    const reply = parsed.reply || "I'm ready to help with your event plan.";
+    const audioBase64 =
+      body.withAudio !== false
+        ? await synthesizeSarvamAudio(reply, body.language, agent)
+        : null;
+
     return NextResponse.json<VoiceChatResponse>({
-      reply: parsed.reply || "I'm ready to help with your event plan.",
+      reply,
       suggestedInput: parsed.suggestedInput ?? null,
+      audioBase64,
+      mimeType: audioBase64 ? "audio/wav" : null,
     });
   } catch (err) {
     return NextResponse.json(

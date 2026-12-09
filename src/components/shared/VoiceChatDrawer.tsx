@@ -34,6 +34,7 @@ interface ChatMsg {
   role: "user" | "assistant";
   agent?: VoiceAgentId;
   text: string;
+  audioUrl?: string | null;
   suggestedInput?: Partial<EventInput> | null;
 }
 
@@ -56,6 +57,7 @@ export function VoiceChatDrawer({
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [textInput, setTextInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const [recording, setRecording] = useState(false);
   const [appliedId, setAppliedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMsg[]>([
@@ -63,7 +65,7 @@ export function VoiceChatDrawer({
       id: "welcome",
       role: "assistant",
       agent: "sutradhar",
-      text: "Namaste! Ask me anything about your event budget, risks, or just speak your event details in English, Hinglish, or Hindi.",
+      text: "Namaste! Ask me anything about your event budget, risks, or tap the mic and speak in English, Hinglish, or Hindi.",
     },
   ]);
 
@@ -71,18 +73,43 @@ export function VoiceChatDrawer({
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const vadRafRef = useRef<number | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  const stopVad = () => {
+    if (vadRafRef.current !== null) {
+      cancelAnimationFrame(vadRafRef.current);
+      vadRafRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+  };
 
   useEffect(() => {
     return () => {
+      stopVad();
       streamRef.current?.getTracks().forEach((tr) => tr.stop());
       audioRef.current?.pause();
     };
   }, []);
 
-  const speakReply = async (text: string, speakingAgent: VoiceAgentId) => {
+  const playAudioOrFallback = async (
+    text: string,
+    speakingAgent: VoiceAgentId,
+    cachedUrl?: string | null
+  ) => {
     audioRef.current?.pause();
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
+    }
+
+    if (cachedUrl) {
+      const audio = new Audio(cachedUrl);
+      audioRef.current = audio;
+      await audio.play().catch(() => {});
+      return;
     }
 
     try {
@@ -98,18 +125,16 @@ export function VoiceChatDrawer({
       const data = (await res.json()) as {
         audioBase64?: string;
         mimeType?: string;
-        fallback?: boolean;
       };
       if (res.ok && data.audioBase64) {
         const url = base64ToBlobUrl(data.audioBase64, data.mimeType ?? "audio/wav");
         const audio = new Audio(url);
         audioRef.current = audio;
-        audio.onended = () => URL.revokeObjectURL(url);
         await audio.play();
         return;
       }
     } catch {
-      // fall through to browser fallback
+      // fall through
     }
 
     speakWithBrowserTtsFallback(text, ttsLang, () => {}, () => {});
@@ -138,28 +163,36 @@ export function VoiceChatDrawer({
           language,
           input,
           plan,
+          withAudio: autoSpeak,
           history: messages.slice(-4).map((m) => ({ role: m.role, text: m.text })),
         }),
       });
       const data = (await res.json()) as {
         reply?: string;
         suggestedInput?: Partial<EventInput> | null;
+        audioBase64?: string | null;
+        mimeType?: string | null;
         error?: string;
       };
       if (!res.ok) throw new Error(data.error ?? "Failed to get reply");
 
       const replyText = data.reply ?? "Ready to help.";
+      const inlineAudioUrl = data.audioBase64
+        ? base64ToBlobUrl(data.audioBase64, data.mimeType ?? "audio/wav")
+        : null;
+
       const botMsg: ChatMsg = {
         id: `a-${Date.now()}`,
         role: "assistant",
         agent,
         text: replyText,
+        audioUrl: inlineAudioUrl,
         suggestedInput: data.suggestedInput ?? null,
       };
       setMessages((prev) => [...prev, botMsg]);
 
       if (autoSpeak) {
-        void speakReply(replyText, agent);
+        void playAudioOrFallback(replyText, agent, inlineAudioUrl);
       }
     } catch (err) {
       setMessages((prev) => [
@@ -178,6 +211,7 @@ export function VoiceChatDrawer({
 
   const handleToggleMic = async () => {
     if (recording) {
+      stopVad();
       if (recorderRef.current && recorderRef.current.state !== "inactive") {
         recorderRef.current.stop();
       }
@@ -209,28 +243,76 @@ export function VoiceChatDrawer({
       };
 
       recorder.onstop = async () => {
+        stopVad();
         setRecording(false);
         stream.getTracks().forEach((tr) => tr.stop());
         const cleanMime = (recorder.mimeType || mimeType || "audio/webm").split(";")[0].trim();
         const blob = new Blob(chunksRef.current, { type: cleanMime });
         if (blob.size === 0) return;
 
+        setTranscribing(true);
         const form = new FormData();
         form.append("file", blob, "chat-voice.webm");
         try {
           const res = await fetch("/api/voice/stt", { method: "POST", body: form });
           const data = (await res.json()) as { transcript?: string };
           if (res.ok && data.transcript?.trim()) {
+            setTranscribing(false);
             void sendMessage(data.transcript.trim());
+            return;
           }
         } catch {
           // ignore
+        } finally {
+          setTranscribing(false);
         }
       };
 
       recorderRef.current = recorder;
       recorder.start(250);
       setRecording(true);
+
+      // Auto-silence detection (VAD): stops automatically after ~1.2s of silence once speech starts
+      try {
+        const ctx = new AudioContext();
+        audioCtxRef.current = ctx;
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 512;
+        src.connect(analyser);
+        const dataArr = new Uint8Array(analyser.frequencyBinCount);
+
+        let heardSpeech = false;
+        let silenceStart = 0;
+        const startedAt = performance.now();
+
+        const tick = () => {
+          if (!recorderRef.current || recorderRef.current.state !== "recording") return;
+          analyser.getByteFrequencyData(dataArr);
+          let sum = 0;
+          for (let i = 0; i < dataArr.length; i++) sum += dataArr[i];
+          const avg = sum / dataArr.length;
+
+          const now = performance.now();
+          if (avg > 14) {
+            heardSpeech = true;
+            silenceStart = 0;
+          } else if (heardSpeech && now - startedAt > 700) {
+            if (silenceStart === 0) silenceStart = now;
+            if (now - silenceStart > 1200) {
+              recorderRef.current.stop();
+              return;
+            }
+          } else if (now - startedAt > 15000) {
+            recorderRef.current.stop();
+            return;
+          }
+          vadRafRef.current = requestAnimationFrame(tick);
+        };
+        vadRafRef.current = requestAnimationFrame(tick);
+      } catch {
+        // VAD optional; manual stop still works
+      }
     } catch {
       setRecording(false);
     }
@@ -238,7 +320,6 @@ export function VoiceChatDrawer({
 
   return (
     <>
-      {/* Floating Launcher */}
       {!open && (
         <button
           type="button"
@@ -250,7 +331,6 @@ export function VoiceChatDrawer({
         </button>
       )}
 
-      {/* Slide-over Voice Chat Drawer */}
       {open && (
         <div className="no-print fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[400px] z-50 rounded-2xl bg-[#FFFDF4] border border-[#ECE6D2] shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
           <div className="h-1 w-full marigold-strip" />
@@ -258,7 +338,7 @@ export function VoiceChatDrawer({
             <div>
               <div className="text-sm font-bold text-white">Ask the Council</div>
               <div className="text-[11px] text-[#F4D96A]">
-                Voice &amp; Text Assistant (Sarvam + Gemini)
+                Fast Voice &amp; Text Assistant (Auto-pause mic)
               </div>
             </div>
             <div className="flex items-center gap-1.5">
@@ -273,6 +353,7 @@ export function VoiceChatDrawer({
               <button
                 type="button"
                 onClick={() => {
+                  stopVad();
                   audioRef.current?.pause();
                   setOpen(false);
                 }}
@@ -284,7 +365,6 @@ export function VoiceChatDrawer({
             </div>
           </div>
 
-          {/* Agent Selector */}
           <div className="px-3 py-2 bg-white border-b border-[#ECE6D2] grid grid-cols-3 gap-1.5">
             {AGENTS.map((a) => {
               const active = agent === a.id;
@@ -312,7 +392,6 @@ export function VoiceChatDrawer({
             })}
           </div>
 
-          {/* Messages */}
           <div className="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
             {messages.map((m) => (
               <div
@@ -335,7 +414,13 @@ export function VoiceChatDrawer({
                   <div className="mt-1 flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => void speakReply(m.text, m.agent ?? "sutradhar")}
+                      onClick={() =>
+                        void playAudioOrFallback(
+                          m.text,
+                          m.agent ?? "sutradhar",
+                          m.audioUrl
+                        )
+                      }
                       className="text-[11px] font-semibold text-[#77758A] hover:text-[#21164F] inline-flex items-center gap-1"
                     >
                       <Volume2 className="h-3 w-3 text-[#FFAA00]" /> Play
@@ -363,14 +448,14 @@ export function VoiceChatDrawer({
                 )}
               </div>
             ))}
-            {sending && (
+            {(transcribing || sending) && (
               <div className="flex items-center gap-2 text-xs text-[#77758A]">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FFAA00]" /> Thinking...
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FFAA00]" />
+                {transcribing ? "Transcribing voice..." : "Replying..."}
               </div>
             )}
           </div>
 
-          {/* Input Bar */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -386,16 +471,22 @@ export function VoiceChatDrawer({
                   ? "bg-rose-600 text-white border-rose-700 animate-pulse"
                   : "bg-[#FFFDF4] text-[#21164F] border-[#ECE6D2] hover:border-[#FFAA00]"
               }`}
-              title={recording ? "Stop & send voice" : "Speak to Council"}
+              title={recording ? "Listening (auto-stops on pause)" : "Speak to Council"}
             >
-              {recording ? <Square className="h-4 w-4 fill-current" /> : <Mic className="h-4 w-4 text-[#FFAA00]" />}
+              {recording ? (
+                <Square className="h-4 w-4 fill-current" />
+              ) : (
+                <Mic className="h-4 w-4 text-[#FFAA00]" />
+              )}
             </button>
 
             <input
               type="text"
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
-              placeholder="Ask or describe your event..."
+              placeholder={
+                recording ? "Listening... pause to send" : "Ask or describe your event..."
+              }
               className="flex-1 min-w-0 rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-3 py-2 text-xs text-[#21164F] focus:outline-none focus:border-[#21164F]"
             />
 

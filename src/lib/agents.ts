@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { GoogleGenAI } from "@google/genai";
+import {
+  generateGeminiWithFailover,
+  getGeminiApiKeys,
+} from "./gemini-client";
 import { lookupRateCard } from "./rate-card";
 import { buildSamplePlanRecord } from "./sample-plan";
 import { runResilienceSimulation } from "./simulation";
@@ -47,15 +50,14 @@ function extractJson<T>(text: string): T {
 }
 
 async function callGeminiJson<T>(
-  ai: GoogleGenAI,
   systemPrompt: string,
   userPayload: unknown,
-  retries = 2
+  retries = 1
 ): Promise<T> {
   let lastErr: unknown;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const response = await ai.models.generateContent({
+      const raw = await generateGeminiWithFailover({
         model: MODEL_NAME,
         contents: JSON.stringify(userPayload),
         config: {
@@ -64,12 +66,11 @@ async function callGeminiJson<T>(
           temperature: 0.4,
         },
       });
-      const raw = response.text ?? "";
       return extractJson<T>(raw);
     } catch (err) {
       lastErr = err;
       if (attempt < retries) {
-        await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+        await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
       }
     }
   }
@@ -81,9 +82,7 @@ export async function runInputChallenge(
   rateCard: RateCardEntry[]
 ): Promise<NuksdaarOutput> {
   const { capacityStatus, checks, objections } = runInputValidators(input, rateCard);
-  const apiKey = process.env.GEMINI_API_KEY;
-
-  if (!apiKey) {
+  if (getGeminiApiKeys().length === 0) {
     return {
       stage: "input_challenge",
       approved: !objections.some((o) => o.severity === "blocker"),
@@ -94,10 +93,9 @@ export async function runInputChallenge(
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
     const prompt = loadPrompt("nuksdaar.md", input.language);
     const rateEntry = lookupRateCard(rateCard, input.eventType, input.cityTier);
-    const aiRes = await callGeminiJson<NuksdaarOutput>(ai, prompt, {
+    const aiRes = await callGeminiJson<NuksdaarOutput>(prompt, {
       mode: "input_challenge",
       input,
       rateCardEstimate: rateEntry,
@@ -143,8 +141,7 @@ export async function runCouncilLoop(
     if (onProgress) await onProgress(event);
   };
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (getGeminiApiKeys().length === 0) {
     await emit({ type: "stage", stage: "input_challenge", status: "working", round: 1 });
     const sample = buildSamplePlanRecord(input);
     await emit({ type: "challenge", payload: sample.inputChallenge });
@@ -157,7 +154,6 @@ export async function runCouncilLoop(
     return sample;
   }
 
-  const ai = new GoogleGenAI({ apiKey });
   const sutradharPrompt = loadPrompt("sutradhar.md", input.language);
   const karyakartaPrompt = loadPrompt("karyakarta.md", input.language);
   const nuksdaarPrompt = loadPrompt("nuksdaar.md", input.language);
@@ -181,7 +177,6 @@ export async function runCouncilLoop(
   for (let round = 1; round <= MAX_ROUNDS; round++) {
     await emit({ type: "stage", stage: "sutradhar", status: "working", round });
     const sutradhar: SutradharOutput = await callGeminiJson<SutradharOutput>(
-      ai,
       sutradharPrompt,
       {
         round,
@@ -195,7 +190,6 @@ export async function runCouncilLoop(
 
     await emit({ type: "stage", stage: "karyakarta", status: "working", round });
     const karyakarta: KaryakartaOutput = await callGeminiJson<KaryakartaOutput>(
-      ai,
       karyakartaPrompt,
       {
         round,
@@ -231,7 +225,7 @@ export async function runCouncilLoop(
     });
 
     await emit({ type: "stage", stage: "nuksdaar", status: "working", round });
-    const aiReview = await callGeminiJson<NuksdaarOutput>(ai, nuksdaarPrompt, {
+    const aiReview = await callGeminiJson<NuksdaarOutput>(nuksdaarPrompt, {
       mode: "plan_review",
       round,
       input,
