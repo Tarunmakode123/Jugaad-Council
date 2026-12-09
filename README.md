@@ -48,11 +48,12 @@ AI event planners generate plans quickly, but rarely verify whether they survive
 
 ---
 
-## Run Locally
+## Run Locally & Test
 ```bash
 npm install
 cp .env.example .env.local
 # Add GEMINI_API_KEY (plus optional GEMINI_API_KEY_2..4 failover, SARVAM_API_KEY, and Supabase keys)
+npm test   # runs Vitest unit suite (validators, 200-trial simulation, rate card, Sarvam chunking)
 npm run dev
 ```
 
