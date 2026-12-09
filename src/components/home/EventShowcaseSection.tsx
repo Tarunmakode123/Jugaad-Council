@@ -1,17 +1,17 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import {
-  ArrowUpRight,
-  Building2,
-  CheckCircle2,
-  GraduationCap,
-  Home,
-  Laptop,
-  PartyPopper,
-  ShieldCheck,
-  Sparkles,
-  Umbrella,
-} from "lucide-react";
+  BirthdayIcon,
+  BudgetLockIcon,
+  CollegeFestIcon,
+  CorporateMeetupIcon,
+  HousePartyIcon,
+  MonsoonShieldIcon,
+  ResilienceGaugeIcon,
+  TechWorkshopIcon,
+  WeddingSangeetIcon,
+} from "@/components/shared/CustomIcons";
 import { EventType } from "@/lib/types";
 
 interface EventShowcaseSectionProps {
@@ -23,65 +23,65 @@ const EVENT_SHOWCASE: {
   title: string;
   desc: string;
   typicalBudget: string;
-  icon: typeof GraduationCap;
+  icon: typeof CollegeFestIcon;
 }[] = [
   {
     type: "College Fest",
     title: "College Fests & Cultural Nights",
     desc: "Stage rigging, indie bands, food stalls, volunteer passes, and 10 PM sound permit checks.",
     typicalBudget: "₹1L – ₹3L est.",
-    icon: GraduationCap,
+    icon: CollegeFestIcon,
   },
   {
     type: "Wedding / Sangeet",
     title: "Weddings, Sangeet & Mehendi",
     desc: "Catering per-plate math, shamiana rain backups, decor lighting, and contingency reserves.",
     typicalBudget: "₹3L – ₹10L+ est.",
-    icon: Sparkles,
+    icon: WeddingSangeetIcon,
   },
   {
     type: "Tech Workshop",
     title: "Tech Workshops & Hackathons",
     desc: "AV/mic checks, power/DG backup, Wi-Fi redundancy, registration desks, and tea/lunch buffers.",
     typicalBudget: "₹35K – ₹1.5L est.",
-    icon: Laptop,
+    icon: TechWorkshopIcon,
   },
   {
     type: "Corporate Meetup",
     title: "Corporate Offsites & Mixers",
     desc: "Venue capacity verification, speaker timelines, hospitality leads, and vendor SLAs.",
     typicalBudget: "₹75K – ₹3L est.",
-    icon: Building2,
+    icon: CorporateMeetupIcon,
   },
   {
     type: "Birthday Party",
     title: "Milestone Birthdays",
     desc: "Theme decor, per-guest catering splits, entertainment slots, and clean arrival buffers.",
     typicalBudget: "₹25K – ₹1.2L est.",
-    icon: PartyPopper,
+    icon: BirthdayIcon,
   },
   {
     type: "House Party",
     title: "House Parties & Gatherings",
     desc: "Lean DIY budgets, noise/neighbour timing cutoffs, and quick setup checklists.",
     typicalBudget: "₹10K – ₹45K est.",
-    icon: Home,
+    icon: HousePartyIcon,
   },
 ];
 
 const TRUST_PILLARS = [
   {
-    icon: ShieldCheck,
+    icon: BudgetLockIcon,
     title: "Zero Blind Overspending",
     desc: "Deterministic code validators reject any draft that exceeds your INR cap by even ₹1.",
   },
   {
-    icon: Umbrella,
+    icon: MonsoonShieldIcon,
     title: "Built for Indian Realities",
     desc: "Outdoor events are automatically checked for monsoon shamiana backups, DG power, and crowd safety.",
   },
   {
-    icon: CheckCircle2,
+    icon: ResilienceGaugeIcon,
     title: "Stress-Tested 200 Times",
     desc: "Every approved plan runs through 200 seeded disruption trials to surface your top 3 weak points.",
   },

@@ -8,10 +8,7 @@ import {
   Calendar,
   Check,
   Flame,
-  GraduationCap,
-  Home,
   IndianRupee,
-  Laptop,
   Loader2,
   MapPin,
   Mic,
@@ -22,6 +19,14 @@ import {
   Users,
   X,
 } from "lucide-react";
+import {
+  BirthdayIcon,
+  CollegeFestIcon,
+  CorporateMeetupIcon,
+  HousePartyIcon,
+  TechWorkshopIcon,
+  WeddingSangeetIcon,
+} from "@/components/shared/CustomIcons";
 import {
   pickSupportedRecorderMime,
   startBrowserSttFallback,
@@ -55,14 +60,14 @@ interface EventBriefFormProps {
 const EVENT_TYPE_OPTIONS: {
   value: EventType;
   label: string;
-  icon: typeof GraduationCap;
+  icon: typeof CollegeFestIcon;
 }[] = [
-  { value: "College Fest", label: "College Fest", icon: GraduationCap },
-  { value: "Tech Workshop", label: "Workshop", icon: Laptop },
-  { value: "Birthday Party", label: "Birthday", icon: Sparkles },
-  { value: "Wedding / Sangeet", label: "Wedding Function", icon: Sparkles },
-  { value: "Corporate Meetup", label: "Corporate Event", icon: Building2 },
-  { value: "House Party", label: "Other", icon: Home },
+  { value: "College Fest", label: "College Fest", icon: CollegeFestIcon },
+  { value: "Tech Workshop", label: "Workshop", icon: TechWorkshopIcon },
+  { value: "Birthday Party", label: "Birthday", icon: BirthdayIcon },
+  { value: "Wedding / Sangeet", label: "Wedding Function", icon: WeddingSangeetIcon },
+  { value: "Corporate Meetup", label: "Corporate Event", icon: CorporateMeetupIcon },
+  { value: "House Party", label: "Other", icon: HousePartyIcon },
 ];
 
 export function EventBriefForm({

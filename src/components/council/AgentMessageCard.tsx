@@ -1,6 +1,11 @@
 "use client";
 
-import { CheckCircle2, Compass, Hammer, ShieldAlert, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
+import {
+  KaryakartaIcon,
+  NuksdaarIcon,
+  SutradharIcon,
+} from "@/components/shared/CustomIcons";
 import { formatInr } from "@/lib/rate-card";
 import { CouncilRoundLog } from "@/lib/types";
 
@@ -24,7 +29,7 @@ export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
       <div className="rounded-2xl border border-[#ECE6D2] border-l-4 border-l-[#FFAA00] bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2">
-            <Compass className="h-4.5 w-4.5 text-[#FFAA00]" />
+            <SutradharIcon className="h-5 w-5" />
             <span className="text-xs font-extrabold tracking-wider text-[#21164F]">
               SUTRADHAR — DECISION
             </span>
@@ -52,7 +57,7 @@ export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
       <div className="rounded-2xl border border-[#ECE6D2] border-l-4 border-l-[#21164F] bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2">
-            <Hammer className="h-4.5 w-4.5 text-[#21164F]" />
+            <KaryakartaIcon className="h-5 w-5 text-[#21164F]" />
             <span className="text-xs font-extrabold tracking-wider text-[#21164F]">
               KARYAKARTA — RESPONSE
             </span>
@@ -78,11 +83,7 @@ export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <ShieldAlert
-              className={`h-4.5 w-4.5 ${
-                nuksdaar.approved ? "text-emerald-700" : "text-rose-700"
-              }`}
-            />
+            <NuksdaarIcon className="h-5 w-5" />
             <span className="text-xs font-extrabold tracking-wider text-[#21164F]">
               NUKSDAAR — {nuksdaar.approved ? "APPROVED" : "OBJECTION"}
             </span>

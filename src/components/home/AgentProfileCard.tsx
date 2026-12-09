@@ -1,6 +1,10 @@
 "use client";
 
-import { Compass, Hammer, ShieldAlert } from "lucide-react";
+import {
+  KaryakartaIcon,
+  NuksdaarIcon,
+  SutradharIcon,
+} from "@/components/shared/CustomIcons";
 import { useLanguage } from "@/components/shared/LanguageContext";
 
 export interface AgentProfileProps {
@@ -16,9 +20,9 @@ const AGENT_META = {
     responsibility:
       "Breaks your event into priorities, dependencies, owners, and execution milestones.",
     capabilities: ["Task Decomposition", "Timeline Anchors", "Revision Briefs"],
-    icon: Compass,
-    accentBg: "bg-amber-50",
-    accentText: "text-[#B47800]",
+    icon: SutradharIcon,
+    accentBg: "bg-[#21164F]",
+    accentText: "text-[#FFAA00]",
     accentBorder: "border-l-[#FFAA00]",
   },
   karyakarta: {
@@ -28,9 +32,9 @@ const AGENT_META = {
     responsibility:
       "Turns the strategy into a realistic schedule, INR budget split, and actionable checklist.",
     capabilities: ["INR Budget Cap", "Buffer Scheduling", "Ops Checklist"],
-    icon: Hammer,
-    accentBg: "bg-indigo-50",
-    accentText: "text-[#21164F]",
+    icon: KaryakartaIcon,
+    accentBg: "bg-[#21164F]",
+    accentText: "text-indigo-200",
     accentBorder: "border-l-[#21164F]",
   },
   nuksdaar: {
@@ -40,9 +44,9 @@ const AGENT_META = {
     responsibility:
       "Questions assumptions, detects weaknesses, and challenges the plan before reality does.",
     capabilities: ["Input Challenge", "Code Validators", "200-Trial Stress Test"],
-    icon: ShieldAlert,
-    accentBg: "bg-rose-50",
-    accentText: "text-rose-700",
+    icon: NuksdaarIcon,
+    accentBg: "bg-[#21164F]",
+    accentText: "text-rose-300",
     accentBorder: "border-l-rose-600",
   },
 } as const;

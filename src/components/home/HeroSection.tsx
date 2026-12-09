@@ -3,11 +3,13 @@
 import {
   ArrowRight,
   CheckCircle2,
-  Compass,
-  ShieldAlert,
   Sparkles,
-  XCircle,
 } from "lucide-react";
+import {
+  KaryakartaIcon,
+  NuksdaarIcon,
+  SutradharIcon,
+} from "@/components/shared/CustomIcons";
 import { useLanguage } from "@/components/shared/LanguageContext";
 
 interface HeroSectionProps {
@@ -124,8 +126,8 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
                 {/* Debate Feed Preview */}
                 <div className="p-5 space-y-3 text-xs">
                   <div className="rounded-xl bg-white/[0.05] border border-white/10 p-3.5 flex items-start gap-3">
-                    <span className="h-7 w-7 rounded-lg bg-[#FFAA00]/15 text-[#FFAA00] flex items-center justify-center shrink-0">
-                      <Compass className="h-4 w-4" />
+                    <span className="h-8 w-8 rounded-lg bg-[#21164F] flex items-center justify-center shrink-0">
+                      <SutradharIcon className="h-6 w-6" />
                     </span>
                     <div className="space-y-0.5">
                       <div className="font-bold text-[#F4D96A]">
@@ -138,8 +140,8 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
                   </div>
 
                   <div className="rounded-xl bg-rose-500/10 border border-rose-400/25 p-3.5 flex items-start gap-3">
-                    <span className="h-7 w-7 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0">
-                      <XCircle className="h-4 w-4" />
+                    <span className="h-8 w-8 rounded-lg bg-[#21164F] flex items-center justify-center shrink-0">
+                      <NuksdaarIcon className="h-6 w-6" />
                     </span>
                     <div className="space-y-0.5">
                       <div className="font-bold text-rose-300 flex items-center gap-1.5">
@@ -152,8 +154,8 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
                   </div>
 
                   <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 flex items-start gap-3">
-                    <span className="h-7 w-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
-                      <ShieldAlert className="h-4 w-4" />
+                    <span className="h-8 w-8 rounded-lg bg-[#21164F] flex items-center justify-center shrink-0">
+                      <KaryakartaIcon className="h-6 w-6 text-emerald-300" />
                     </span>
                     <div className="space-y-0.5">
                       <div className="font-bold text-emerald-300">
