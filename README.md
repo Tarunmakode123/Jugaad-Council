@@ -23,7 +23,15 @@ AI event planners draft plans fast, but rarely verify whether they survive real-
 - **Live Council Room & Round Diff**: Watch Sutradhar, Karyakarta, and Nuksdaar debate across rounds, with a diff of budget changes, added checklist items, and resolved objections.
 - **Deterministic Validators**: Hard budget cap, non-overlapping `HH:MM-HH:MM` schedule integrity, venue capacity (`"capacity not checked"` when omitted), checklist completeness, and rate-card sanity.
 - **200-Trial Seeded Disruption Simulator**: Mulberry32 PRNG seeded by event metadata runs 200 weighted Indian event failure scenarios (rain, power cut, vendor delay, +15% guest surge, 10% price surge, sound permits, traffic) to compute a live **Scenario Resilience Score** and **Top 3 Weak Points**.
-- **Voice & What-If**: Browser Web Speech API for English/Hinglish voice notes, spoken debate playback, and live What-If resilience sliders.
+- **Voice & What-If**: Server-side **Sarvam AI** (`saaras:v4` codemix STT + `bulbul:v4-flash` multi-agent TTS) with automatic browser Web Speech API fallback, plus live What-If resilience sliders.
+
+---
+
+## Voice Setup (`SARVAM_API_KEY`, Optional)
+- **Local (`.env.local`)**: Copy `.env.example` to `.env.local` and set `SARVAM_API_KEY=your_key`.
+- **Google Cloud Run**: Pass `--set-env-vars GEMINI_API_KEY=...,SARVAM_API_KEY=...` (or bind from Secret Manager).
+- **Vercel**: Add `SARVAM_API_KEY` under **Project Settings → Environment Variables** (Server-side only; never prefix with `NEXT_PUBLIC_`).
+- If `SARVAM_API_KEY` is omitted or unreachable, the app automatically falls back to browser `SpeechRecognition` and `speechSynthesis`.
 
 ---
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -12,14 +12,20 @@ import {
   Home,
   IndianRupee,
   Laptop,
+  Loader2,
   MapPin,
   Mic,
-  MicOff,
-  PartyPopper,
+  RotateCcw,
   Sparkles,
+  Square,
   Trees,
   Users,
+  X,
 } from "lucide-react";
+import {
+  pickSupportedRecorderMime,
+  startBrowserSttFallback,
+} from "@/lib/voice-fallback";
 import {
   estimateBaselineCostInr,
   formatInr,
@@ -53,7 +59,7 @@ const EVENT_TYPE_OPTIONS: {
 }[] = [
   { value: "College Fest", label: "College Fest", icon: GraduationCap },
   { value: "Tech Workshop", label: "Workshop", icon: Laptop },
-  { value: "Birthday Party", label: "Birthday", icon: PartyPopper },
+  { value: "Birthday Party", label: "Birthday", icon: Sparkles },
   { value: "Wedding / Sangeet", label: "Wedding Function", icon: Sparkles },
   { value: "Corporate Meetup", label: "Corporate Event", icon: Building2 },
   { value: "House Party", label: "Other", icon: Home },
@@ -69,9 +75,30 @@ export function EventBriefForm({
   loading,
   errorMsg,
 }: EventBriefFormProps) {
-  const [listening, setListening] = useState(false);
-  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [voiceState, setVoiceState] = useState<
+    "idle" | "recording" | "transcribing" | "fallback" | "error"
+  >("idle");
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [voiceStatusMsg, setVoiceStatusMsg] = useState<string | null>(null);
+  const [voiceEngineLabel, setVoiceEngineLabel] = useState<string | null>(null);
+
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const cancelFlagRef = useRef(false);
+  const lastBlobRef = useRef<Blob | null>(null);
+  const fallbackStopRef = useRef<(() => void) | null>(null);
+
   const { language, t } = useLanguage();
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      streamRef.current?.getTracks().forEach((tr) => tr.stop());
+      fallbackStopRef.current?.();
+    };
+  }, []);
 
   const activeRateEntry = lookupRateCard(rateCard, input.eventType, input.cityTier);
   const benchmarkInr = estimateBaselineCostInr(input, activeRateEntry);
@@ -85,45 +112,187 @@ export function EventBriefForm({
     input.budgetInr >= 1000 &&
     input.guests >= 5;
 
-  const handleVoiceInput = () => {
-    if (typeof window === "undefined") return;
-    setVoiceError(null);
-    interface SpeechRecognitionInstance {
-      lang: string;
-      interimResults: boolean;
-      maxAlternatives: number;
-      onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript?: string }>> }) => void) | null;
-      onerror: (() => void) | null;
-      onend: (() => void) | null;
-      start: () => void;
+  const cleanupMedia = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
     }
-    const win = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionInstance;
-      webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
-    };
-    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      setVoiceError("Voice input requires Chrome or Edge Web Speech API.");
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+    recorderRef.current = null;
+  };
+
+  const runBrowserFallback = () => {
+    setVoiceState("fallback");
+    setVoiceEngineLabel("Browser SpeechRecognition (Fallback)");
+    setVoiceStatusMsg("Sarvam STT unavailable — listening via browser fallback...");
+    fallbackStopRef.current = startBrowserSttFallback(
+      language === "hi" ? "hi-IN" : "en-IN",
+      (transcript) => {
+        onChange({
+          ...input,
+          notes: input.notes ? `${input.notes} ${transcript}` : transcript,
+        });
+        setVoiceStatusMsg("Transcribed via browser fallback. You can edit below.");
+      },
+      (err) => {
+        setVoiceState("error");
+        setVoiceStatusMsg(err);
+      },
+      () => {
+        setVoiceState((prev) => (prev === "fallback" ? "idle" : prev));
+      }
+    );
+  };
+
+  const transcribeBlob = async (blob: Blob) => {
+    if (blob.size === 0) {
+      setVoiceState("error");
+      setVoiceStatusMsg("Recording was empty. Please try again.");
       return;
     }
+    lastBlobRef.current = blob;
+    setVoiceState("transcribing");
+    setVoiceStatusMsg("Transcribing with Sarvam Saaras v4 (codemix)...");
 
-    const rec = new SpeechRec();
-    rec.lang = language === "hi" ? "hi-IN" : "en-IN";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
+    try {
+      const form = new FormData();
+      const ext = blob.type.includes("mp4")
+        ? "mp4"
+        : blob.type.includes("ogg")
+          ? "ogg"
+          : blob.type.includes("wav")
+            ? "wav"
+            : "webm";
+      form.append("file", blob, `voice-brief.${ext}`);
 
-    setListening(true);
-    rec.onresult = (event) => {
-      const transcript = event.results[0]?.[0]?.transcript ?? "";
+      const res = await fetch("/api/voice/stt", {
+        method: "POST",
+        body: form,
+      });
+      const data = (await res.json()) as {
+        transcript?: string;
+        error?: string;
+        fallback?: boolean;
+        engine?: string;
+      };
+
+      if (!res.ok) {
+        if (data.fallback) {
+          runBrowserFallback();
+          return;
+        }
+        throw new Error(data.error ?? "Transcription failed");
+      }
+
+      const transcript = (data.transcript ?? "").trim();
+      if (!transcript) {
+        setVoiceState("error");
+        setVoiceStatusMsg("No speech detected. Please try again.");
+        return;
+      }
+
       onChange({
         ...input,
         notes: input.notes ? `${input.notes} ${transcript}` : transcript,
       });
-      setListening(false);
-    };
-    rec.onerror = () => setListening(false);
-    rec.onend = () => setListening(false);
-    rec.start();
+      setVoiceEngineLabel("Sarvam AI (saaras:v4 codemix)");
+      setVoiceStatusMsg("Transcript added. You can edit it below.");
+      setVoiceState("idle");
+    } catch (err) {
+      setVoiceState("error");
+      setVoiceStatusMsg(err instanceof Error ? err.message : "STT failed");
+    }
+  };
+
+  const handleStartRecording = async () => {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      runBrowserFallback();
+      return;
+    }
+
+    setVoiceStatusMsg(null);
+    setVoiceEngineLabel(null);
+    cancelFlagRef.current = false;
+    chunksRef.current = [];
+    setRecordSeconds(0);
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+
+      const mimeType = pickSupportedRecorderMime();
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) {
+          chunksRef.current.push(ev.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const recordedMime = recorder.mimeType || mimeType || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type: recordedMime });
+        cleanupMedia();
+        if (!cancelFlagRef.current) {
+          void transcribeBlob(blob);
+        }
+      };
+
+      recorderRef.current = recorder;
+      recorder.start(250);
+      setVoiceState("recording");
+
+      timerRef.current = setInterval(() => {
+        setRecordSeconds((prev) => {
+          const next = prev + 1;
+          if (next >= 30) {
+            recorder.stop();
+          }
+          return next;
+        });
+      }, 1000);
+    } catch (err) {
+      cleanupMedia();
+      const denied =
+        err instanceof DOMException &&
+        (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
+      setVoiceState("error");
+      setVoiceStatusMsg(
+        denied
+          ? "Microphone permission denied. Please allow mic access or type below."
+          : "Could not access microphone."
+      );
+    }
+  };
+
+  const handleStopRecording = () => {
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      recorderRef.current.stop();
+    }
+  };
+
+  const handleCancelRecording = () => {
+    cancelFlagRef.current = true;
+    fallbackStopRef.current?.();
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      recorderRef.current.stop();
+    } else {
+      cleanupMedia();
+    }
+    setRecordSeconds(0);
+    setVoiceState("idle");
+    setVoiceStatusMsg("Recording cancelled.");
+  };
+
+  const handleRetryStt = () => {
+    if (lastBlobRef.current) {
+      void transcribeBlob(lastBlobRef.current);
+    } else {
+      void handleStartRecording();
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -418,28 +587,71 @@ export function EventBriefForm({
       {/* Group 4 — Special Instructions */}
       <div className="space-y-3 pt-5 border-t border-[#ECE6D2]">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm font-bold text-[#21164F]">
-            {t.group4}
-          </span>
-          <button
-            type="button"
-            onClick={handleVoiceInput}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border transition ${
-              listening
-                ? "bg-rose-600 text-white border-rose-700 animate-pulse"
-                : "bg-[#FFFDF4] text-[#21164F] border-[#ECE6D2] hover:border-[#FFAA00]"
-            }`}
-          >
-            {listening ? (
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-bold text-[#21164F]">
+              {t.group4}
+            </span>
+            {voiceEngineLabel && (
+              <span className="rounded-md bg-[#FFFDF4] border border-[#ECE6D2] px-2 py-0.5 text-[11px] font-medium text-[#77758A]">
+                {voiceEngineLabel}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {voiceState === "recording" ? (
               <>
-                <MicOff className="h-3.5 w-3.5" /> {t.listening}
+                <span className="font-mono text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
+                  0:{String(recordSeconds).padStart(2, "0")} / 0:30
+                </span>
+                <button
+                  type="button"
+                  onClick={handleStopRecording}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#21164F] text-[#FFAA00] px-3 py-1.5 text-xs font-bold transition"
+                >
+                  <Square className="h-3 w-3 fill-current" /> Stop &amp; Transcribe
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancelRecording}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#ECE6D2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#77758A] hover:text-[#21164F]"
+                >
+                  <X className="h-3.5 w-3.5" /> Cancel
+                </button>
               </>
+            ) : voiceState === "transcribing" ? (
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-semibold text-[#21164F]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FFAA00]" /> Transcribing...
+              </span>
+            ) : voiceState === "fallback" ? (
+              <button
+                type="button"
+                onClick={handleCancelRecording}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 text-white px-3 py-1.5 text-xs font-semibold animate-pulse"
+              >
+                <Square className="h-3 w-3 fill-current" /> {t.listening}
+              </button>
             ) : (
               <>
-                <Mic className="h-3.5 w-3.5 text-[#FFAA00]" /> {t.voiceBrief}
+                {voiceState === "error" && (
+                  <button
+                    type="button"
+                    onClick={handleRetryStt}
+                    className="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-[#21164F]"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Retry
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleStartRecording}
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border bg-[#FFFDF4] text-[#21164F] border-[#ECE6D2] hover:border-[#FFAA00] transition"
+                >
+                  <Mic className="h-3.5 w-3.5 text-[#FFAA00]" /> {t.voiceBrief}
+                </button>
               </>
             )}
-          </button>
+          </div>
         </div>
 
         <textarea
@@ -451,7 +663,9 @@ export function EventBriefForm({
           className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-4 py-3.5 text-sm text-[#21164F] leading-relaxed placeholder:text-[#77758A]/75 focus:border-[#21164F] focus:bg-white focus:outline-none"
         />
         <div className="flex items-center justify-between text-xs text-[#77758A]">
-          <span>{voiceError ?? t.notesHint}</span>
+          <span className={voiceState === "error" ? "text-rose-700 font-medium" : ""}>
+            {voiceStatusMsg ?? t.notesHint}
+          </span>
           <span className="font-mono">{notesLength} / 600</span>
         </div>
       </div>

@@ -1,9 +1,29 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, Sparkles, Volume2, VolumeX, XCircle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  Pause,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Square,
+  Volume2,
+  XCircle,
+} from "lucide-react";
 import { useLanguage } from "@/components/shared/LanguageContext";
+import {
+  SarvamLanguageCode,
+  splitTextIntoChunks,
+  VoiceAgentId,
+} from "@/lib/sarvam-voices";
 import { CouncilRoundLog, EventInput, PlanRecord } from "@/lib/types";
+import {
+  base64ToBlobUrl,
+  speakWithBrowserTtsFallback,
+} from "@/lib/voice-fallback";
 import { AgentActivityTimeline, TimelineStep } from "./AgentActivityTimeline";
 import { AgentMessageCard } from "./AgentMessageCard";
 import { RoundComparison } from "./RoundComparison";
@@ -18,6 +38,13 @@ interface CouncilRoomViewProps {
   onViewBlueprint: () => void;
 }
 
+interface DebateUtterance {
+  round: number;
+  agent: VoiceAgentId;
+  agentLabel: string;
+  text: string;
+}
+
 export function CouncilRoomView({
   input,
   steps,
@@ -27,33 +54,205 @@ export function CouncilRoomView({
   errorMsg,
   onViewBlueprint,
 }: CouncilRoomViewProps) {
-  const [speaking, setSpeaking] = useState(false);
   const { language, t } = useLanguage();
+  const ttsLang: SarvamLanguageCode = language === "hi" ? "hi-IN" : "en-IN";
+
+  const [playbackState, setPlaybackState] = useState<
+    "idle" | "loading" | "playing" | "paused"
+  >("idle");
+  const [activeUtterance, setActiveUtterance] = useState<{
+    agentLabel: string;
+    round: number;
+  } | null>(null);
+  const [ttsEngineLabel, setTtsEngineLabel] = useState<string | null>(null);
+  const [ttsError, setTtsError] = useState<string | null>(null);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioCacheRef = useRef<Map<string, string>>(new Map());
+  const cancelledRef = useRef(false);
+  const fallbackStopRef = useRef<(() => void) | null>(null);
+  const queueIndexRef = useRef(0);
 
   const completedCount = steps.filter((s) => s.status === "completed").length;
   const progressPct = Math.round((completedCount / steps.length) * 100);
 
-  const handleSpeakDebate = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-      return;
+  const utterances = useMemo<DebateUtterance[]>(() => {
+    const list: DebateUtterance[] = [];
+    for (const r of rounds) {
+      for (const chunk of splitTextIntoChunks(r.sutradhar.brief_to_workhorse)) {
+        list.push({
+          round: r.round,
+          agent: "sutradhar",
+          agentLabel: "Sutradhar",
+          text: chunk,
+        });
+      }
+      const kText = `Karyakarta planned ${r.karyakarta.schedule.length} schedule blocks with an estimated budget of ${r.karyakarta.budget.total} rupees and ${r.karyakarta.checklist.length} checklist items.`;
+      for (const chunk of splitTextIntoChunks(kText)) {
+        list.push({
+          round: r.round,
+          agent: "karyakarta",
+          agentLabel: "Karyakarta",
+          text: chunk,
+        });
+      }
+      const nText = r.nuksdaar.approved
+        ? `Nuksdaar approved Round ${r.round}. All deterministic checks passed.`
+        : `Nuksdaar objected: ${r.nuksdaar.objections.map((o) => o.issue).join(". ")}`;
+      for (const chunk of splitTextIntoChunks(nText)) {
+        list.push({
+          round: r.round,
+          agent: "nuksdaar",
+          agentLabel: "Nuksdaar",
+          text: chunk,
+        });
+      }
     }
-    const lines = rounds.map(
-      (r) =>
-        `Round ${r.round}. Sutradhar: ${r.sutradhar.brief_to_workhorse}. Karyakarta planned ${r.karyakarta.budget.total} rupees. Nuksdaar ${
-          r.nuksdaar.approved
-            ? "approved the plan."
-            : "objected: " + r.nuksdaar.objections.map((o) => o.issue).join(". ")
-        }`
-    );
-    const utter = new SpeechSynthesisUtterance(lines.join(" "));
-    utter.lang = language === "hi" ? "hi-IN" : "en-IN";
-    utter.onend = () => setSpeaking(false);
-    utter.onerror = () => setSpeaking(false);
-    setSpeaking(true);
-    window.speechSynthesis.speak(utter);
+    return list;
+  }, [rounds]);
+
+  const stopAllAudio = () => {
+    cancelledRef.current = true;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    fallbackStopRef.current?.();
+    fallbackStopRef.current = null;
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setPlaybackState("idle");
+    setActiveUtterance(null);
+  };
+
+  useEffect(() => {
+    const cache = audioCacheRef.current;
+    return () => {
+      stopAllAudio();
+      for (const url of cache.values()) {
+        URL.revokeObjectURL(url);
+      }
+      cache.clear();
+    };
+  }, []);
+
+  const playFromIndex = async (startIndex: number) => {
+    if (utterances.length === 0) return;
+    cancelledRef.current = false;
+    setTtsError(null);
+
+    for (let i = startIndex; i < utterances.length; i++) {
+      if (cancelledRef.current) return;
+      queueIndexRef.current = i;
+      const item = utterances[i];
+      setActiveUtterance({ agentLabel: item.agentLabel, round: item.round });
+
+      const cacheKey = `${item.agent}:${ttsLang}:${item.text}`;
+      let blobUrl = audioCacheRef.current.get(cacheKey);
+      let useFallback = false;
+
+      if (!blobUrl) {
+        setPlaybackState("loading");
+        try {
+          const res = await fetch("/api/voice/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: item.text,
+              languageCode: ttsLang,
+              agent: item.agent,
+            }),
+          });
+          const data = (await res.json()) as {
+            audioBase64?: string;
+            mimeType?: string;
+            fallback?: boolean;
+            error?: string;
+          };
+          if (!res.ok || !data.audioBase64) {
+            if (data.fallback) {
+              useFallback = true;
+            } else {
+              throw new Error(data.error ?? "TTS request failed");
+            }
+          } else {
+            blobUrl = base64ToBlobUrl(data.audioBase64, data.mimeType ?? "audio/wav");
+            audioCacheRef.current.set(cacheKey, blobUrl);
+            setTtsEngineLabel("Sarvam Bulbul v4 Flash");
+          }
+        } catch {
+          useFallback = true;
+        }
+      } else {
+        setTtsEngineLabel("Sarvam Bulbul v4 Flash (Cached)");
+      }
+
+      if (cancelledRef.current) return;
+
+      if (useFallback) {
+        setTtsEngineLabel("Browser SpeechSynthesis (Fallback)");
+        setPlaybackState("playing");
+        await new Promise<void>((resolve) => {
+          const stop = speakWithBrowserTtsFallback(
+            item.text,
+            ttsLang,
+            () => resolve(),
+            () => {
+              setTtsError("Browser speech synthesis failed.");
+              resolve();
+            }
+          );
+          fallbackStopRef.current = stop;
+          if (!stop) resolve();
+        });
+      } else if (blobUrl) {
+        setPlaybackState("playing");
+        await new Promise<void>((resolve) => {
+          const audio = new Audio(blobUrl);
+          audioRef.current = audio;
+          audio.onended = () => resolve();
+          audio.onerror = () => {
+            setTtsError("Audio playback failed.");
+            resolve();
+          };
+          void audio.play().catch(() => resolve());
+        });
+      }
+    }
+
+    if (!cancelledRef.current) {
+      setPlaybackState("idle");
+      setActiveUtterance(null);
+      queueIndexRef.current = 0;
+    }
+  };
+
+  const handlePlay = () => {
+    stopAllAudio();
+    queueIndexRef.current = 0;
+    void playFromIndex(0);
+  };
+
+  const handlePause = () => {
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+      setPlaybackState("paused");
+    } else if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.pause();
+      setPlaybackState("paused");
+    }
+  };
+
+  const handleResume = () => {
+    if (audioRef.current && audioRef.current.paused) {
+      void audioRef.current.play();
+      setPlaybackState("playing");
+    } else if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.resume();
+      setPlaybackState("playing");
+    }
   };
 
   return (
@@ -78,15 +277,15 @@ export function CouncilRoomView({
                 >
                   {completedPlan.status === "approved" ? (
                     <>
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Council Approved
+                      <CheckCircle2 className="h-3.5 w-3.5" /> {t.councilApproved}
                     </>
                   ) : completedPlan.status === "sample" ? (
                     <>
-                      <Sparkles className="h-3.5 w-3.5" /> Sample Plan
+                      <Sparkles className="h-3.5 w-3.5" /> {t.sampleBadge}
                     </>
                   ) : (
                     <>
-                      <XCircle className="h-3.5 w-3.5" /> Not Approved
+                      <XCircle className="h-3.5 w-3.5" /> {t.notApproved}
                     </>
                   )}
                 </span>
@@ -100,23 +299,60 @@ export function CouncilRoomView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {rounds.length > 0 && (
-              <button
-                type="button"
-                onClick={handleSpeakDebate}
-                className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white border border-white/15 transition"
-              >
-                {speaking ? (
-                  <>
-                    <VolumeX className="h-4 w-4 text-[#FFAA00]" /> {t.stopAudio}
-                  </>
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-white/10 border border-white/15 p-1.5">
+                {playbackState === "idle" ? (
+                  <button
+                    type="button"
+                    onClick={handlePlay}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10 transition"
+                  >
+                    <Volume2 className="h-4 w-4 text-[#FFAA00]" /> {t.hearDebate}
+                  </button>
                 ) : (
                   <>
-                    <Volume2 className="h-4 w-4 text-[#FFAA00]" /> {t.hearDebate}
+                    {playbackState === "loading" ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#F4D96A]">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading audio...
+                      </span>
+                    ) : playbackState === "playing" ? (
+                      <button
+                        type="button"
+                        onClick={handlePause}
+                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                      >
+                        <Pause className="h-3.5 w-3.5 text-[#FFAA00]" /> Pause
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleResume}
+                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                      >
+                        <Play className="h-3.5 w-3.5 text-[#FFAA00]" /> Resume
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={stopAllAudio}
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-indigo-100 hover:bg-white/10"
+                    >
+                      <Square className="h-3 w-3 fill-current" /> Stop
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handlePlay}
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-indigo-100 hover:bg-white/10"
+                      title="Replay from start"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" /> Replay
+                    </button>
                   </>
                 )}
-              </button>
+              </div>
             )}
 
             {completedPlan && (
@@ -130,6 +366,29 @@ export function CouncilRoomView({
             )}
           </div>
         </div>
+
+        {/* Active Speaker / Engine Indicator */}
+        {(activeUtterance || ttsEngineLabel || ttsError) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#21164F] border border-white/10 px-4 py-2.5 text-xs">
+            <div className="flex items-center gap-2">
+              <Volume2 className="h-4 w-4 text-[#FFAA00]" />
+              {activeUtterance ? (
+                <span>
+                  Speaking:{" "}
+                  <strong className="text-[#FFAA00]">
+                    {activeUtterance.agentLabel}
+                  </strong>{" "}
+                  (Round {activeUtterance.round})
+                </span>
+              ) : (
+                <span className="text-rose-300">{ttsError}</span>
+              )}
+            </div>
+            {ttsEngineLabel && (
+              <span className="text-indigo-200 font-medium">{ttsEngineLabel}</span>
+            )}
+          </div>
+        )}
 
         {/* Overall Progress Bar */}
         <div className="space-y-2">
