@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock, User } from "lucide-react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 import { ScheduleSlot } from "@/lib/types";
 
 interface EventTimelineProps {
@@ -8,12 +9,14 @@ interface EventTimelineProps {
 }
 
 export function EventTimeline({ schedule }: EventTimelineProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="rounded-2xl border border-[#ECE6D2] bg-white p-6 shadow-xs space-y-5">
       <div className="border-b border-[#ECE6D2] pb-3">
-        <h3 className="text-base font-bold text-[#21164F]">Event Schedule</h3>
+        <h3 className="text-base font-bold text-[#21164F]">{t.scheduleTitle}</h3>
         <p className="text-xs text-[#77758A]">
-          Buffer-verified timeline with clear ownership.
+          {t.scheduleSub}
         </p>
       </div>
 

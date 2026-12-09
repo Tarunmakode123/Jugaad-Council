@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/shared/LanguageContext";
 import { formatInr } from "@/lib/rate-card";
 import { BudgetItem } from "@/lib/types";
 
@@ -18,6 +19,7 @@ const BAR_COLORS = [
 ];
 
 export function BudgetBreakdown({ items, budgetCapInr }: BudgetBreakdownProps) {
+  const { t } = useLanguage();
   const totalAllocated = items.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
   const remaining = Math.max(0, budgetCapInr - totalAllocated);
 
@@ -26,22 +28,22 @@ export function BudgetBreakdown({ items, budgetCapInr }: BudgetBreakdownProps) {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ECE6D2] pb-4">
         <div>
           <h3 className="text-base font-bold text-[#21164F]">
-            Budget Breakdown (Estimated INR)
+            {t.budgetTitle}
           </h3>
           <p className="text-xs text-[#77758A]">
-            All allocations are planning estimates. Cap: {formatInr(budgetCapInr)}
+            {t.rateDisclaimer} Cap: {formatInr(budgetCapInr)}
           </p>
         </div>
 
         <div className="flex items-center gap-6 text-right">
           <div>
-            <span className="block text-[11px] text-[#77758A]">Allocated (Est.)</span>
+            <span className="block text-[11px] text-[#77758A]">{t.allocatedEst}</span>
             <span className="text-lg font-mono font-extrabold text-[#21164F]">
               {formatInr(totalAllocated)}
             </span>
           </div>
           <div>
-            <span className="block text-[11px] text-[#77758A]">Remaining Cap</span>
+            <span className="block text-[11px] text-[#77758A]">{t.remainingCap}</span>
             <span className="text-lg font-mono font-extrabold text-emerald-700">
               {formatInr(remaining)}
             </span>

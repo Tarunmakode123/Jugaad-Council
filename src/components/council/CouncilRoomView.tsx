@@ -134,7 +134,7 @@ export function CouncilRoomView({
         {/* Overall Progress Bar */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-indigo-200">
-            <span>Council Workflow Progress</span>
+            <span>{t.workflowProgress}</span>
             <span className="font-mono font-bold text-[#FFAA00]">{progressPct}%</span>
           </div>
           <div className="h-2.5 w-full rounded-full bg-white/10 overflow-hidden">
@@ -163,10 +163,10 @@ export function CouncilRoomView({
           {rounds.length === 0 ? (
             <div className="rounded-2xl border border-[#ECE6D2] bg-white p-8 text-center space-y-2 shadow-xs">
               <div className="text-base font-bold text-[#21164F]">
-                Agents are deliberating...
+                {t.deliberating}
               </div>
               <p className="text-sm text-[#77758A]">
-                Messages from Sutradhar, Karyakarta, and Nuksdaar will appear here as each stage completes.
+                {t.deliberatingSub}
               </p>
             </div>
           ) : (

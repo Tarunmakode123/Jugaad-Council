@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, ShieldAlert } from "lucide-react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 import { CodeCheckResult, Objection } from "@/lib/types";
 
 interface RiskRegisterProps {
@@ -9,14 +10,16 @@ interface RiskRegisterProps {
 }
 
 export function RiskRegister({ checks, objections }: RiskRegisterProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="rounded-2xl border border-[#ECE6D2] bg-white p-6 shadow-xs space-y-5">
       <div className="border-b border-[#ECE6D2] pb-3">
         <h3 className="text-base font-bold text-[#21164F]">
-          Risk Register &amp; Deterministic Audit
+          {t.riskTitle}
         </h3>
         <p className="text-xs text-[#77758A]">
-          Automated validator results and Nuksdaar&apos;s final risk notes.
+          {t.riskSub}
         </p>
       </div>
 

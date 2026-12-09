@@ -200,7 +200,7 @@ export function EventBriefForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
           <label className="block">
             <span className="flex items-center gap-2 text-xs font-semibold text-[#21164F] mb-2">
-              <Calendar className="h-4 w-4 text-[#77758A]" /> Event Date
+              <Calendar className="h-4 w-4 text-[#77758A]" /> {t.eventDate}
             </span>
             <input
               type="date"
@@ -213,7 +213,7 @@ export function EventBriefForm({
 
           <label className="block">
             <span className="flex items-center gap-2 text-xs font-semibold text-[#21164F] mb-2">
-              <MapPin className="h-4 w-4 text-[#77758A]" /> City
+              <MapPin className="h-4 w-4 text-[#77758A]" /> {t.city}
             </span>
             <input
               type="text"
@@ -233,13 +233,13 @@ export function EventBriefForm({
       {/* Group 2 — Scale & Budget */}
       <div className="space-y-4 pt-5 border-t border-[#ECE6D2]">
         <div className="text-sm font-bold text-[#21164F]">
-          2. Scale &amp; Budget
+          {t.group2}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <label className="block">
             <span className="flex items-center gap-2 text-xs font-semibold text-[#21164F] mb-2">
-              <IndianRupee className="h-4 w-4 text-[#77758A]" /> Budget Cap (INR)
+              <IndianRupee className="h-4 w-4 text-[#77758A]" /> {t.budgetCap}
             </span>
             <input
               type="number"
@@ -259,7 +259,7 @@ export function EventBriefForm({
 
           <label className="block">
             <span className="flex items-center gap-2 text-xs font-semibold text-[#21164F] mb-2">
-              <Users className="h-4 w-4 text-[#77758A]" /> Expected Guests
+              <Users className="h-4 w-4 text-[#77758A]" /> {t.expectedGuests}
             </span>
             <input
               type="number"
@@ -275,7 +275,7 @@ export function EventBriefForm({
 
           <label className="block">
             <span className="text-xs font-semibold text-[#21164F] block mb-2">
-              City Tier
+              {t.cityTier}
             </span>
             <select
               value={input.cityTier}
@@ -292,34 +292,34 @@ export function EventBriefForm({
         </div>
 
         <p className="text-xs text-[#77758A]">
-          Your budget is the maximum spending limit, not a spending target.
+          {t.budgetNote}
         </p>
 
         {/* Budget Benchmark Comparison Card */}
         <div className="rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] p-4 sm:p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             <div>
-              <span className="block text-xs text-[#77758A]">Estimated Benchmark</span>
+              <span className="block text-xs text-[#77758A]">{t.estBenchmark}</span>
               <span className="text-base font-mono font-bold text-[#21164F]">
                 {formatInr(benchmarkInr)}
               </span>
             </div>
             <div>
-              <span className="block text-xs text-[#77758A]">Your Budget Cap</span>
+              <span className="block text-xs text-[#77758A]">{t.yourCap}</span>
               <span className="text-base font-mono font-bold text-[#21164F]">
                 {formatInr(input.budgetInr)}
               </span>
             </div>
             <div className="sm:text-right">
-              <span className="block text-xs text-[#77758A]">Difference</span>
+              <span className="block text-xs text-[#77758A]">{t.difference}</span>
               <span
                 className={`text-sm font-mono font-bold ${
                   isUnderBenchmark ? "text-amber-700" : "text-emerald-700"
                 }`}
               >
                 {isUnderBenchmark
-                  ? `-${formatInr(Math.abs(budgetDiff))} below`
-                  : `+${formatInr(budgetDiff)} headroom`}
+                  ? `-${formatInr(Math.abs(budgetDiff))} ${t.belowBenchmark}`
+                  : `+${formatInr(budgetDiff)} ${t.headroom}`}
               </span>
             </div>
           </div>
@@ -343,13 +343,13 @@ export function EventBriefForm({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#77758A]">
-            <span>Rate-card values are editable planning estimates, not vendor quotes.</span>
+            <span>{t.rateDisclaimer}</span>
             <button
               type="button"
               onClick={onOpenRateCard}
               className="font-bold text-[#21164F] underline decoration-[#FFAA00] underline-offset-2 hover:text-[#171039]"
             >
-              Edit Rate Card
+              {t.editRateCard}
             </button>
           </div>
         </div>
@@ -358,20 +358,20 @@ export function EventBriefForm({
       {/* Group 3 — Venue & Environment */}
       <div className="space-y-4 pt-5 border-t border-[#ECE6D2]">
         <div className="text-sm font-bold text-[#21164F]">
-          3. Venue &amp; Environment
+          {t.group3}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
           <div>
             <span className="text-xs font-semibold text-[#21164F] block mb-2">
-              Setting
+              {t.setting}
             </span>
             <div className="grid grid-cols-3 gap-2.5">
               {(
                 [
-                  { value: "indoor", label: "Indoor", icon: Building2 },
-                  { value: "outdoor", label: "Outdoor", icon: Trees },
-                  { value: "mixed", label: "Mixed", icon: Sparkles },
+                  { value: "indoor", label: t.indoor, icon: Building2 },
+                  { value: "outdoor", label: t.outdoor, icon: Trees },
+                  { value: "mixed", label: t.mixed, icon: Sparkles },
                 ] as const
               ).map(({ value, label, icon: Icon }) => {
                 const active = input.setting === value;
@@ -396,7 +396,7 @@ export function EventBriefForm({
 
           <label className="block">
             <span className="text-xs font-semibold text-[#21164F] block mb-2">
-              Venue Capacity (Optional)
+              {t.venueCapacity}
             </span>
             <input
               type="number"
@@ -408,7 +408,7 @@ export function EventBriefForm({
                   venueCapacity: e.target.value ? Number(e.target.value) : null,
                 })
               }
-              placeholder="Leave blank if unknown"
+              placeholder={t.venueCapacityPlaceholder}
               className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-4 py-3 text-sm font-mono text-[#21164F] focus:border-[#21164F] focus:bg-white focus:outline-none"
             />
           </label>
@@ -419,7 +419,7 @@ export function EventBriefForm({
       <div className="space-y-3 pt-5 border-t border-[#ECE6D2]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-bold text-[#21164F]">
-            4. Special Instructions
+            {t.group4}
           </span>
           <button
             type="button"
@@ -432,11 +432,11 @@ export function EventBriefForm({
           >
             {listening ? (
               <>
-                <MicOff className="h-3.5 w-3.5" /> Listening...
+                <MicOff className="h-3.5 w-3.5" /> {t.listening}
               </>
             ) : (
               <>
-                <Mic className="h-3.5 w-3.5 text-[#FFAA00]" /> Voice Brief (EN/Hinglish)
+                <Mic className="h-3.5 w-3.5 text-[#FFAA00]" /> {t.voiceBrief}
               </>
             )}
           </button>
@@ -447,11 +447,11 @@ export function EventBriefForm({
           maxLength={600}
           value={input.notes ?? ""}
           onChange={(e) => onChange({ ...input, notes: e.target.value })}
-          placeholder="Tell the Council about your event vision, activities, food preferences, special requirements, or anything it should consider..."
+          placeholder={t.notesPlaceholder}
           className="w-full rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] px-4 py-3.5 text-sm text-[#21164F] leading-relaxed placeholder:text-[#77758A]/75 focus:border-[#21164F] focus:bg-white focus:outline-none"
         />
         <div className="flex items-center justify-between text-xs text-[#77758A]">
-          <span>{voiceError ?? "Supports English and Hinglish instructions."}</span>
+          <span>{voiceError ?? t.notesHint}</span>
           <span className="font-mono">{notesLength} / 600</span>
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, Circle, Loader2, XCircle } from "lucide-react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 
 export type StageStatus = "waiting" | "working" | "completed" | "needs_revision" | "failed";
 
@@ -15,13 +16,15 @@ interface AgentActivityTimelineProps {
 }
 
 export function AgentActivityTimeline({ steps }: AgentActivityTimelineProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="rounded-2xl border border-[#ECE6D2] bg-white p-5 sm:p-6 shadow-xs space-y-4">
       <div className="flex items-center justify-between border-b border-[#ECE6D2] pb-3">
         <h3 className="text-sm font-bold text-[#21164F]">
-          Agent Activity Timeline
+          {t.timelineTitle}
         </h3>
-        <span className="text-xs font-medium text-[#77758A]">Live Status</span>
+        <span className="text-xs font-medium text-[#77758A]">{t.liveStatus}</span>
       </div>
 
       <ol className="space-y-2.5">

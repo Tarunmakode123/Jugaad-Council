@@ -13,6 +13,7 @@ import {
   Sparkles,
   XCircle,
 } from "lucide-react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 import { formatInr } from "@/lib/rate-card";
 import { runResilienceSimulation } from "@/lib/simulation";
 import { KaryakartaOutput, PlanRecord } from "@/lib/types";
@@ -35,6 +36,7 @@ export function EventBlueprint({
 }: EventBlueprintProps) {
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const { t } = useLanguage();
 
   const [useWhatIf, setUseWhatIf] = useState(false);
   const [whatIfContingencyPct, setWhatIfContingencyPct] = useState(10);
@@ -135,21 +137,21 @@ export function EventBlueprint({
             <div className="flex flex-wrap items-center gap-2">
               {plan.status === "approved" ? (
                 <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Council Approved
+                  <CheckCircle2 className="h-3.5 w-3.5" /> {t.councilApproved}
                 </span>
               ) : plan.status === "sample" ? (
                 <span className="inline-flex items-center gap-1.5 rounded-md bg-[#FFAA00] px-2.5 py-1 text-xs font-bold text-[#171039]">
-                  <Sparkles className="h-3.5 w-3.5" /> Sample Plan (Demonstration Data)
+                  <Sparkles className="h-3.5 w-3.5" /> {t.sampleBadge}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-2.5 py-1 text-xs font-bold text-white">
-                  <XCircle className="h-3.5 w-3.5" /> Not Approved (Max 3 Rounds)
+                  <XCircle className="h-3.5 w-3.5" /> {t.notApproved}
                 </span>
               )}
 
               {plan.capacityStatus === "capacity not checked" && (
                 <span className="inline-flex items-center gap-1 rounded-md bg-white/10 border border-white/20 px-2.5 py-1 text-xs font-medium text-[#F4D96A]">
-                  <AlertTriangle className="h-3.5 w-3.5" /> capacity not checked
+                  <AlertTriangle className="h-3.5 w-3.5" /> {t.capNotChecked}
                 </span>
               )}
             </div>
@@ -176,7 +178,7 @@ export function EventBlueprint({
                 onClick={onViewCouncil}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold text-white border border-white/15 transition"
               >
-                <ArrowLeft className="h-3.5 w-3.5" /> Council Debate
+                <ArrowLeft className="h-3.5 w-3.5" /> {t.councilDebateBtn}
               </button>
             )}
 
@@ -187,11 +189,11 @@ export function EventBlueprint({
             >
               {copiedSummary ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied Summary
+                  <Check className="h-3.5 w-3.5 text-emerald-400" /> {t.copiedSummary}
                 </>
               ) : (
                 <>
-                  <Copy className="h-3.5 w-3.5" /> Copy Summary
+                  <Copy className="h-3.5 w-3.5" /> {t.copySummary}
                 </>
               )}
             </button>
@@ -201,7 +203,7 @@ export function EventBlueprint({
               onClick={handleDownloadJson}
               className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold text-white border border-white/15 transition"
             >
-              <Download className="h-3.5 w-3.5" /> Export JSON
+              <Download className="h-3.5 w-3.5" /> {t.exportJson}
             </button>
 
             <button
@@ -211,11 +213,11 @@ export function EventBlueprint({
             >
               {copiedShare ? (
                 <>
-                  <Check className="h-3.5 w-3.5" /> Link Copied!
+                  <Check className="h-3.5 w-3.5" /> {t.linkCopied}
                 </>
               ) : (
                 <>
-                  <Share2 className="h-3.5 w-3.5" /> Share Plan
+                  <Share2 className="h-3.5 w-3.5" /> {t.sharePlan}
                 </>
               )}
             </button>
@@ -226,7 +228,7 @@ export function EventBlueprint({
                 onClick={onStartNew}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-white text-[#171039] hover:bg-indigo-50 px-3.5 py-2 text-xs font-bold transition"
               >
-                <Plus className="h-3.5 w-3.5" /> Start Another Plan
+                <Plus className="h-3.5 w-3.5" /> {t.startAnother}
               </button>
             )}
           </div>

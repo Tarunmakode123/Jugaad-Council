@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, SlidersHorizontal } from "lucide-react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 import { SimulationReport } from "@/lib/types";
 
 interface SurvivalScoreProps {
@@ -26,6 +27,7 @@ export function SurvivalScore({
   whatIfRainBackup,
   onChangeRainBackup,
 }: SurvivalScoreProps) {
+  const { t } = useLanguage();
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (simulation.score / 100) * circumference;
@@ -36,7 +38,7 @@ export function SurvivalScore({
         {/* Circular Score Card */}
         <div className="lg:col-span-5 rounded-2xl bg-[#171039] text-white p-6 flex flex-col items-center text-center justify-between shadow-md">
           <div className="text-[11px] font-bold uppercase tracking-widest text-[#F4D96A]">
-            Survival Score
+            {t.survivalScore}
           </div>
 
           <div className="relative my-4 flex items-center justify-center">
@@ -72,10 +74,10 @@ export function SurvivalScore({
 
           <div className="space-y-2">
             <p className="text-sm font-semibold text-white">
-              {simulation.passedTrials} of {simulation.totalTrials} simulated scenarios passed.
+              {simulation.passedTrials} / {simulation.totalTrials} {t.scenariosPassed}
             </p>
             <p className="text-[11px] text-indigo-200/80 leading-relaxed border-t border-white/10 pt-2.5">
-              This score represents performance in simulated scenarios. It is not a prediction or probability of real-world success.
+              {t.scoreDisclaimer}
             </p>
           </div>
         </div>
@@ -85,7 +87,7 @@ export function SurvivalScore({
           <div className="flex items-center justify-between border-b border-[#ECE6D2] pb-3">
             <div>
               <h3 className="text-base font-bold text-[#21164F]">
-                Top 3 Vulnerabilities
+                {t.top3Vuln}
               </h3>
               <p className="text-xs text-[#77758A]">
                 Weakest areas identified across 200 seeded disruption trials (Seed:{" "}
@@ -130,7 +132,7 @@ export function SurvivalScore({
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-[#FFAA00]" />
             <h3 className="text-sm font-bold text-[#21164F]">
-              What-If Resilience Stress Tester
+              {t.whatIfTitle}
             </h3>
           </div>
           <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#21164F] cursor-pointer">
@@ -140,7 +142,7 @@ export function SurvivalScore({
               onChange={(e) => onToggleWhatIf(e.target.checked)}
               className="rounded accent-[#21164F]"
             />
-            Apply What-If Overrides
+            {t.applyWhatIf}
           </label>
         </div>
 

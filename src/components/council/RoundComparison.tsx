@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, GitCompare, XCircle } from "lucide-react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 import { formatInr } from "@/lib/rate-card";
 import { CouncilRoundLog } from "@/lib/types";
 
@@ -9,6 +10,7 @@ interface RoundComparisonProps {
 }
 
 export function RoundComparison({ rounds }: RoundComparisonProps) {
+  const { t } = useLanguage();
   if (rounds.length === 0) return null;
 
   return (
@@ -17,7 +19,7 @@ export function RoundComparison({ rounds }: RoundComparisonProps) {
         <div className="flex items-center gap-2">
           <GitCompare className="h-4 w-4 text-[#21164F]" />
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#21164F]">
-            Revision History &amp; Round Diff
+            {t.revisionHistory}
           </h3>
         </div>
         <span className="text-[11px] text-[#77758A]">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 
 interface ChecklistItem {
   id: string;
@@ -16,6 +17,7 @@ interface ExecutionChecklistProps {
 }
 
 export function ExecutionChecklist({ items }: ExecutionChecklistProps) {
+  const { t } = useLanguage();
   const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
 
   const toggle = (id: string) => {
@@ -35,10 +37,10 @@ export function ExecutionChecklist({ items }: ExecutionChecklistProps) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECE6D2] pb-3">
         <div>
           <h3 className="text-base font-bold text-[#21164F]">
-            Execution Checklist
+            {t.checklistTitle}
           </h3>
           <p className="text-xs text-[#77758A]">
-            Click items to track pre-event readiness.
+            {t.checklistSub}
           </p>
         </div>
         <div className="text-right">

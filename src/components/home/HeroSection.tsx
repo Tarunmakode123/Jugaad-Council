@@ -38,9 +38,9 @@ export function HeroSection() {
           <div className="lg:col-span-6">
             <div className="rounded-2xl bg-[#171039] p-5 sm:p-6 text-white shadow-lg border border-[#21164F] space-y-4">
               <div className="flex items-center justify-between text-xs text-[#F4D96A] font-medium">
-                <span>Connected Council Workflow</span>
+                <span>{t.heroWorkflowLabel}</span>
                 <span className="inline-flex items-center gap-1.5 text-indigo-200">
-                  <RefreshCw className="h-3.5 w-3.5 text-[#FFAA00]" /> Up to 3 Debate Rounds
+                  <RefreshCw className="h-3.5 w-3.5 text-[#FFAA00]" /> {t.heroMaxRounds}
                 </span>
               </div>
 
@@ -96,9 +96,9 @@ export function HeroSection() {
               </div>
 
               <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-200">
-                <span>Sutradhar → Karyakarta → Nuksdaar → Improved Plan</span>
+                <span>{t.heroFlowCaption}</span>
                 <span className="font-mono font-semibold text-[#FFAA00]">
-                  Hard INR Cap Enforced
+                  {t.heroHardCap}
                 </span>
               </div>
             </div>

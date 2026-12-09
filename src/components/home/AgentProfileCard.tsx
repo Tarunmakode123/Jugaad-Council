@@ -1,6 +1,7 @@
 "use client";
 
 import { Compass, Hammer, ShieldAlert } from "lucide-react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 
 export interface AgentProfileProps {
   id: "sutradhar" | "karyakarta" | "nuksdaar";
@@ -47,6 +48,7 @@ const AGENT_META = {
 } as const;
 
 export function AgentProfileCard({ id, status = "standby" }: AgentProfileProps) {
+  const { t } = useLanguage();
   const agent = AGENT_META[id];
   const Icon = agent.icon;
 
@@ -92,7 +94,7 @@ export function AgentProfileCard({ id, status = "standby" }: AgentProfileProps) 
                   : "bg-slate-400"
             }`}
           />
-          {status === "active" ? "Active" : status === "done" ? "Ready" : "Standby"}
+          {status === "active" ? t.active : status === "done" ? t.ready : t.standby}
         </span>
       </div>
 
