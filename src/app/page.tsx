@@ -221,7 +221,7 @@ export default function HomePage() {
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-[#77758A]">
-                  Powered by Gemini 2.5 Flash • Sarvam AI Voice • Deterministic Validators
+                  Input Challenge • 3-Round Agent Debate • 200-Trial Stress Test
                 </p>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

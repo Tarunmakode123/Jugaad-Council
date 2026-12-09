@@ -106,14 +106,16 @@ export function Footer({
             </ul>
           </div>
 
-          {/* Tech & Attribution */}
+          {/* Built-In Safeguards */}
           <div className="space-y-3">
             <div className="text-xs font-bold uppercase tracking-wider text-[#F4D96A]">
-              Powered By
+              Built-In Safeguards
             </div>
-            <p className="text-xs text-indigo-200/85 leading-relaxed">
-              Gemini 2.5 Flash • Sarvam AI (Saaras &amp; Bulbul) • Supabase • Next.js
-            </p>
+            <ul className="space-y-2 text-xs text-indigo-200/90">
+              <li>Hard INR Budget Cap (₹0 Overrun)</li>
+              <li>200-Trial Disruption Stress Test</li>
+              <li>Weather, Power &amp; Permit Checks</li>
+            </ul>
             <div className="pt-1">
               <Link
                 href="/share/sample-pune-fest"
