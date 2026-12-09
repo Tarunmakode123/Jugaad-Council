@@ -17,6 +17,29 @@ function parseMinutes(hhmm: string): number | null {
   return h * 60 + min;
 }
 
+/**
+ * Validates raw incoming API event input payloads before running AI agents.
+ */
+export function validateEventInputPayload(input: unknown): string | null {
+  if (!input || typeof input !== "object") {
+    return "Missing event input payload.";
+  }
+  const ev = input as Partial<EventInput>;
+  if (!ev.eventType) return "Event type is required.";
+  if (!ev.date || Number.isNaN(Date.parse(ev.date))) return "Valid event date is required.";
+  if (!ev.city || ev.city.trim().length < 2) return "City name is required.";
+  if (typeof ev.budgetInr !== "number" || ev.budgetInr < 1000) {
+    return "Budget must be at least ₹1,000.";
+  }
+  if (typeof ev.guests !== "number" || ev.guests < 1) {
+    return "Guest count must be at least 1.";
+  }
+  return null;
+}
+
+/**
+ * Runs deterministic pre-planning checks on user inputs against the active INR rate card.
+ */
 export function runInputValidators(
   input: EventInput,
   rateCard: RateCardEntry[]

@@ -5,6 +5,7 @@ import {
   computeRoundDiff,
   runInputValidators,
   runPlanValidators,
+  validateEventInputPayload,
 } from "@/lib/validators";
 
 const FUTURE_DATE = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000)
@@ -154,5 +155,13 @@ describe("computeRoundDiff", () => {
     expect(diff.budgetDeltaInr).toBe(-15000);
     expect(diff.addedChecklist).toHaveLength(2);
     expect(diff.resolvedObjections).toContain("Missing safety & permits");
+  });
+});
+
+describe("validateEventInputPayload", () => {
+  it("accepts valid event inputs and rejects missing city or low budget", () => {
+    expect(validateEventInputPayload(BASE_INPUT)).toBeNull();
+    expect(validateEventInputPayload({ ...BASE_INPUT, city: "" })).toContain("City");
+    expect(validateEventInputPayload({ ...BASE_INPUT, budgetInr: 100 })).toContain("Budget");
   });
 });

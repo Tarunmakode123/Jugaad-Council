@@ -40,8 +40,8 @@ export async function savePlanRecord(plan: PlanRecord): Promise<void> {
       simulation: plan.simulation,
       created_at: plan.createdAt,
     });
-  } catch {
-    // Non-fatal: in-memory fallback remains available
+  } catch (err) {
+    console.warn("Supabase savePlanRecord failed, using in-memory fallback:", err instanceof Error ? err.message : "unknown");
   }
 }
 

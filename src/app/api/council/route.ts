@@ -5,6 +5,7 @@ import { DEFAULT_RATE_CARD } from "@/lib/rate-card";
 import { buildSamplePlanRecord } from "@/lib/sample-plan";
 import { savePlanRecord } from "@/lib/supabase";
 import { EventInput, RateCardEntry } from "@/lib/types";
+import { validateEventInputPayload } from "@/lib/validators";
 
 export const maxDuration = 60;
 
@@ -17,6 +18,11 @@ export async function POST(req: NextRequest) {
       rateCard?: RateCardEntry[];
       useSample?: boolean;
     };
+
+    const validationError = validateEventInputPayload(body.input);
+    if (validationError) {
+      return NextResponse.json({ error: validationError }, { status: 400 });
+    }
 
     if (!isStream) {
       const plan = body.useSample
