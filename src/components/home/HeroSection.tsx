@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   ArrowRight,
   CheckCircle2,
@@ -121,9 +122,11 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
                 {/* Debate Feed Preview */}
                 <div className="p-5 space-y-3 text-xs">
                   <div className="rounded-xl bg-white/[0.05] border border-white/10 p-3.5 flex items-start gap-3">
-                    <img
+                    <Image
                       src="/agents/sutradhar.jpg"
                       alt="Sutradhar (सूत्रधार)"
+                      width={40}
+                      height={40}
                       className="h-10 w-10 rounded-xl object-cover border border-[#FFAA00]/50 shrink-0"
                     />
                     <div className="space-y-0.5">
@@ -137,9 +140,11 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
                   </div>
 
                   <div className="rounded-xl bg-rose-500/10 border border-rose-400/25 p-3.5 flex items-start gap-3">
-                    <img
+                    <Image
                       src="/agents/nuksdaar.jpg"
                       alt="Nuksdaar (नुक़्सदार)"
+                      width={40}
+                      height={40}
                       className="h-10 w-10 rounded-xl object-cover border border-rose-400/50 shrink-0"
                     />
                     <div className="space-y-0.5">
@@ -153,9 +158,11 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
                   </div>
 
                   <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 flex items-start gap-3">
-                    <img
+                    <Image
                       src="/agents/karyakarta.jpg"
                       alt="Karyakarta (कार्यकर्ता)"
+                      width={40}
+                      height={40}
                       className="h-10 w-10 rounded-xl object-cover border border-emerald-400/50 shrink-0"
                     />
                     <div className="space-y-0.5">

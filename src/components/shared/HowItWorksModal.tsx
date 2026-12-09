@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircle2, Compass, Hammer, ShieldAlert, X } from "lucide-react";
+import Image from "next/image";
+import { CheckCircle2, X } from "lucide-react";
 
 interface HowItWorksModalProps {
   open: boolean;
@@ -41,27 +42,45 @@ export function HowItWorksModal({ open, onClose }: HowItWorksModalProps) {
         <div className="p-6 space-y-5 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-xl border border-[#ECE6D2] bg-white p-3.5">
-              <div className="flex items-center gap-2 font-bold text-[#21164F] text-xs mb-1">
-                <Compass className="h-4 w-4 text-[#FFAA00]" />
-                1. Sutradhar
+              <div className="flex items-center gap-2.5 font-bold text-[#21164F] text-xs mb-1.5">
+                <Image
+                  src="/agents/sutradhar.jpg"
+                  alt="Sutradhar (सूत्रधार)"
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 rounded-lg object-cover border border-[#FFAA00]/60 shrink-0"
+                />
+                <span>1. Sutradhar (सूत्रधार)</span>
               </div>
               <p className="text-xs text-[#77758A]">
                 Decomposes your event into prioritized tasks, dependencies, owners, and timeline anchors.
               </p>
             </div>
             <div className="rounded-xl border border-[#ECE6D2] bg-white p-3.5">
-              <div className="flex items-center gap-2 font-bold text-[#21164F] text-xs mb-1">
-                <Hammer className="h-4 w-4 text-indigo-600" />
-                2. Karyakarta
+              <div className="flex items-center gap-2.5 font-bold text-[#21164F] text-xs mb-1.5">
+                <Image
+                  src="/agents/karyakarta.jpg"
+                  alt="Karyakarta (कार्यकर्ता)"
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 rounded-lg object-cover border border-emerald-400/60 shrink-0"
+                />
+                <span>2. Karyakarta (कार्यकर्ता)</span>
               </div>
               <p className="text-xs text-[#77758A]">
                 Drafts the schedule, INR budget split (never over cap), and execution checklist.
               </p>
             </div>
             <div className="rounded-xl border border-[#ECE6D2] bg-white p-3.5">
-              <div className="flex items-center gap-2 font-bold text-[#21164F] text-xs mb-1">
-                <ShieldAlert className="h-4 w-4 text-rose-600" />
-                3. Nuksdaar
+              <div className="flex items-center gap-2.5 font-bold text-[#21164F] text-xs mb-1.5">
+                <Image
+                  src="/agents/nuksdaar.jpg"
+                  alt="Nuksdaar (नुक़्सदार)"
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 rounded-lg object-cover border border-rose-400/60 shrink-0"
+                />
+                <span>3. Nuksdaar (नुक़्सदार)</span>
               </div>
               <p className="text-xs text-[#77758A]">
                 Runs deterministic code validators + AI risk review for up to 3 debate rounds.

@@ -95,13 +95,13 @@ export function Footer({
             </div>
             <ul className="space-y-2 text-xs text-indigo-200">
               <li>
-                <strong className="text-white">Sutradhar</strong> — Mastermind
+                <strong className="text-white">Sutradhar (सूत्रधार)</strong> — Mastermind
               </li>
               <li>
-                <strong className="text-white">Karyakarta</strong> — Workhorse
+                <strong className="text-white">Karyakarta (कार्यकर्ता)</strong> — Workhorse
               </li>
               <li>
-                <strong className="text-white">Nuksdaar</strong> — Devil&apos;s Advocate
+                <strong className="text-white">Nuksdaar (नुक़्सदार)</strong> — Devil&apos;s Advocate
               </li>
             </ul>
           </div>

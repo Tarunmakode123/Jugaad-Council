@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  KaryakartaIcon,
-  NuksdaarIcon,
-  SutradharIcon,
-} from "@/components/shared/CustomIcons";
+import Image from "next/image";
 import { useLanguage } from "@/components/shared/LanguageContext";
 
 export interface AgentProfileProps {
@@ -14,39 +10,36 @@ export interface AgentProfileProps {
 
 const AGENT_META = {
   sutradhar: {
-    name: "Sutradhar",
+    name: "Sutradhar (सूत्रधार)",
     role: "The Mastermind",
     personality: "Strategic, structured, and organized.",
     responsibility:
       "Breaks your event into priorities, dependencies, owners, and execution milestones.",
     capabilities: ["Task Decomposition", "Timeline Anchors", "Revision Briefs"],
-    icon: SutradharIcon,
-    accentBg: "bg-[#21164F]",
-    accentText: "text-[#FFAA00]",
+    avatar: "/agents/sutradhar.jpg",
+    avatarBorder: "border-[#FFAA00]/60",
     accentBorder: "border-l-[#FFAA00]",
   },
   karyakarta: {
-    name: "Karyakarta",
+    name: "Karyakarta (कार्यकर्ता)",
     role: "The Workhorse",
     personality: "Practical, action-oriented, and detail-focused.",
     responsibility:
       "Turns the strategy into a realistic schedule, INR budget split, and actionable checklist.",
     capabilities: ["INR Budget Cap", "Buffer Scheduling", "Ops Checklist"],
-    icon: KaryakartaIcon,
-    accentBg: "bg-[#21164F]",
-    accentText: "text-indigo-200",
+    avatar: "/agents/karyakarta.jpg",
+    avatarBorder: "border-emerald-400/60",
     accentBorder: "border-l-[#21164F]",
   },
   nuksdaar: {
-    name: "Nuksdaar",
+    name: "Nuksdaar (नुक़्सदार)",
     role: "The Devil's Advocate",
     personality: "Skeptical, experienced, and risk-focused.",
     responsibility:
       "Questions assumptions, detects weaknesses, and challenges the plan before reality does.",
     capabilities: ["Input Challenge", "Code Validators", "200-Trial Stress Test"],
-    icon: NuksdaarIcon,
-    accentBg: "bg-[#21164F]",
-    accentText: "text-rose-300",
+    avatar: "/agents/nuksdaar.jpg",
+    avatarBorder: "border-rose-400/60",
     accentBorder: "border-l-rose-600",
   },
 } as const;
@@ -54,7 +47,6 @@ const AGENT_META = {
 export function AgentProfileCard({ id, status = "standby" }: AgentProfileProps) {
   const { t } = useLanguage();
   const agent = AGENT_META[id];
-  const Icon = agent.icon;
 
   return (
     <div
@@ -62,11 +54,13 @@ export function AgentProfileCard({ id, status = "standby" }: AgentProfileProps) 
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <div
-            className={`h-11 w-11 rounded-xl ${agent.accentBg} ${agent.accentText} flex items-center justify-center shrink-0`}
-          >
-            <Icon className="h-5 w-5" />
-          </div>
+          <Image
+            src={agent.avatar}
+            alt={agent.name}
+            width={48}
+            height={48}
+            className={`h-12 w-12 rounded-xl object-cover border-2 ${agent.avatarBorder} shrink-0`}
+          />
           <div>
             <div className="flex flex-wrap items-baseline gap-2">
               <h3 className="text-base font-bold text-[#21164F]">{agent.name}</h3>

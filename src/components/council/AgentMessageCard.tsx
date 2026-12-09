@@ -1,11 +1,7 @@
 "use client";
 
+import Image from "next/image";
 import { CheckCircle2, XCircle } from "lucide-react";
-import {
-  KaryakartaIcon,
-  NuksdaarIcon,
-  SutradharIcon,
-} from "@/components/shared/CustomIcons";
 import { formatInr } from "@/lib/rate-card";
 import { CouncilRoundLog } from "@/lib/types";
 
@@ -28,10 +24,16 @@ export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
       {/* SUTRADHAR — DECISION */}
       <div className="rounded-2xl border border-[#ECE6D2] border-l-4 border-l-[#FFAA00] bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <div className="flex items-center gap-2">
-            <SutradharIcon className="h-5 w-5" />
+          <div className="flex items-center gap-2.5">
+            <Image
+              src="/agents/sutradhar.jpg"
+              alt="Sutradhar (सूत्रधार)"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl object-cover border border-[#FFAA00]/60 shrink-0"
+            />
             <span className="text-xs font-extrabold tracking-wider text-[#21164F]">
-              SUTRADHAR — DECISION
+              SUTRADHAR (सूत्रधार) — DECISION
             </span>
           </div>
           <span className="text-xs font-medium text-[#77758A]">
@@ -56,10 +58,16 @@ export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
       {/* KARYAKARTA — RESPONSE */}
       <div className="rounded-2xl border border-[#ECE6D2] border-l-4 border-l-[#21164F] bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <div className="flex items-center gap-2">
-            <KaryakartaIcon className="h-5 w-5 text-[#21164F]" />
+          <div className="flex items-center gap-2.5">
+            <Image
+              src="/agents/karyakarta.jpg"
+              alt="Karyakarta (कार्यकर्ता)"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl object-cover border border-emerald-400/60 shrink-0"
+            />
             <span className="text-xs font-extrabold tracking-wider text-[#21164F]">
-              KARYAKARTA — RESPONSE
+              KARYAKARTA (कार्यकर्ता) — RESPONSE
             </span>
           </div>
           <span className="rounded-lg bg-indigo-50 px-3 py-1 text-xs font-mono font-bold text-[#21164F]">
@@ -82,10 +90,16 @@ export function AgentMessageCard({ roundLog }: AgentMessageCardProps) {
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
-            <NuksdaarIcon className="h-5 w-5" />
+          <div className="flex items-center gap-2.5">
+            <Image
+              src="/agents/nuksdaar.jpg"
+              alt="Nuksdaar (नुक़्सदार)"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl object-cover border border-rose-400/60 shrink-0"
+            />
             <span className="text-xs font-extrabold tracking-wider text-[#21164F]">
-              NUKSDAAR — {nuksdaar.approved ? "APPROVED" : "OBJECTION"}
+              NUKSDAAR (नुक़्सदार) — {nuksdaar.approved ? "APPROVED" : "OBJECTION"}
             </span>
           </div>
           <span
