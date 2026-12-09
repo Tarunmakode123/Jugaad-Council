@@ -25,9 +25,16 @@ export type CouncilStreamEvent =
   | { type: "complete"; payload: PlanRecord }
   | { type: "error"; message: string };
 
-function loadPrompt(filename: string): string {
+function loadPrompt(filename: string, language?: EventInput["language"]): string {
   const fullPath = path.join(process.cwd(), "prompts", filename);
-  return fs.readFileSync(fullPath, "utf-8");
+  const base = fs.readFileSync(fullPath, "utf-8");
+  if (language === "hinglish") {
+    return `${base}\n\n## Language Preference\nKeep all JSON keys in English, but write human-readable text values (briefs, activities, notes, checklist items, issues, fix hints) in natural Indian Hinglish (Hindi + English in Latin script).`;
+  }
+  if (language === "hi") {
+    return `${base}\n\n## Language Preference\nKeep all JSON keys in English, but write human-readable text values (briefs, activities, notes, checklist items, issues, fix hints) in clear Hindi (Devanagari script).`;
+  }
+  return base;
 }
 
 function extractJson<T>(text: string): T {
@@ -88,7 +95,7 @@ export async function runInputChallenge(
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const prompt = loadPrompt("nuksdaar.md");
+    const prompt = loadPrompt("nuksdaar.md", input.language);
     const rateEntry = lookupRateCard(rateCard, input.eventType, input.cityTier);
     const aiRes = await callGeminiJson<NuksdaarOutput>(ai, prompt, {
       mode: "input_challenge",
@@ -151,9 +158,9 @@ export async function runCouncilLoop(
   }
 
   const ai = new GoogleGenAI({ apiKey });
-  const sutradharPrompt = loadPrompt("sutradhar.md");
-  const karyakartaPrompt = loadPrompt("karyakarta.md");
-  const nuksdaarPrompt = loadPrompt("nuksdaar.md");
+  const sutradharPrompt = loadPrompt("sutradhar.md", input.language);
+  const karyakartaPrompt = loadPrompt("karyakarta.md", input.language);
+  const nuksdaarPrompt = loadPrompt("nuksdaar.md", input.language);
 
   await emit({ type: "stage", stage: "input_challenge", status: "working", round: 1 });
   const inputChallenge = await runInputChallenge(input, rateCard);

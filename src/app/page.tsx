@@ -9,6 +9,7 @@ import { EventBriefForm } from "@/components/home/EventBriefForm";
 import { HeroSection } from "@/components/home/HeroSection";
 import { Header } from "@/components/layout/Header";
 import { HowItWorksModal } from "@/components/shared/HowItWorksModal";
+import { useLanguage } from "@/components/shared/LanguageContext";
 import { RateCardModal } from "@/components/shared/RateCardModal";
 import type { CouncilStreamEvent } from "@/lib/agents";
 import { DEFAULT_RATE_CARD } from "@/lib/rate-card";
@@ -38,6 +39,7 @@ export default function HomePage() {
   const [rateCard, setRateCard] = useState<RateCardEntry[]>(DEFAULT_RATE_CARD);
   const [rateCardOpen, setRateCardOpen] = useState(false);
   const [howItWorksOpen, setHowItWorksOpen] = useState(false);
+  const { language } = useLanguage();
 
   const [view, setView] = useState<"form" | "council" | "blueprint">("form");
   const [loading, setLoading] = useState(false);
@@ -79,7 +81,7 @@ export default function HomePage() {
       const res = await fetch("/api/challenge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input, rateCard }),
+        body: JSON.stringify({ input: { ...input, language }, rateCard }),
       });
       const data = (await res.json()) as NuksdaarOutput & { error?: string };
       if (!res.ok) throw new Error(data.error ?? "Input challenge failed");
@@ -105,7 +107,7 @@ export default function HomePage() {
       const res = await fetch("/api/council?stream=1", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input, rateCard }),
+        body: JSON.stringify({ input: { ...input, language }, rateCard }),
       });
       if (!res.ok || !res.body) {
         throw new Error("Failed to connect to Council stream.");

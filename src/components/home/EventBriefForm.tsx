@@ -26,6 +26,7 @@ import {
   inferCityTier,
   lookupRateCard,
 } from "@/lib/rate-card";
+import { useLanguage } from "@/components/shared/LanguageContext";
 import {
   CityTier,
   EventInput,
@@ -70,6 +71,7 @@ export function EventBriefForm({
 }: EventBriefFormProps) {
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const { language, t } = useLanguage();
 
   const activeRateEntry = lookupRateCard(rateCard, input.eventType, input.cityTier);
   const benchmarkInr = estimateBaselineCostInr(input, activeRateEntry);
@@ -106,7 +108,7 @@ export function EventBriefForm({
     }
 
     const rec = new SpeechRec();
-    rec.lang = "en-IN";
+    rec.lang = language === "hi" ? "hi-IN" : "en-IN";
     rec.interimResults = false;
     rec.maxAlternatives = 1;
 
@@ -140,10 +142,10 @@ export function EventBriefForm({
       <div className="border-b border-[#ECE6D2] pb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-[#21164F] tracking-tight">
-            Let&apos;s set the stage.
+            {t.formTitle}
           </h2>
           <p className="text-sm text-[#77758A] mt-1.5 leading-relaxed">
-            Tell the Council what you&apos;re planning. Nuksdaar will challenge unrealistic assumptions before the planning begins.
+            {t.formSubtitle}
           </p>
         </div>
         <button
@@ -153,14 +155,14 @@ export function EventBriefForm({
           className="inline-flex items-center gap-2 rounded-xl border border-[#ECE6D2] bg-[#FFFDF4] hover:bg-amber-50 px-3.5 py-2 text-xs font-semibold text-[#21164F] transition disabled:opacity-50"
         >
           <Flame className="h-4 w-4 text-[#FFAA00]" />
-          Quick Input Check
+          {t.quickCheck}
         </button>
       </div>
 
       {/* Group 1 — Event Details */}
       <div className="space-y-4">
         <div className="text-sm font-bold text-[#21164F]">
-          1. Event Details
+          {t.group1}
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -467,11 +469,11 @@ export function EventBriefForm({
           disabled={!isFormValid || loading}
           className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#21164F] hover:bg-[#171039] active:scale-[0.99] text-[#FFAA00] font-bold px-6 py-4 text-base shadow-lg transition disabled:opacity-50"
         >
-          <span>{loading ? "Convening the Council..." : "Convene the Council"}</span>
+          <span>{loading ? t.conveneLoading : t.conveneBtn}</span>
           <ArrowRight className="h-5 w-5" />
         </button>
         <p className="text-center text-xs text-[#77758A]">
-          Let the agents challenge, plan, and stress-test your event.
+          {t.conveneSub}
         </p>
       </div>
     </form>

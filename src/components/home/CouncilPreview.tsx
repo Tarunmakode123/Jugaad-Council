@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 import { NuksdaarOutput } from "@/lib/types";
 import { AgentProfileCard } from "./AgentProfileCard";
 
@@ -22,6 +23,8 @@ export function CouncilPreview({
   onProceedAfterChallenge,
   isSubmitting = false,
 }: CouncilPreviewProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="space-y-5">
       {challengeResult && (
@@ -100,10 +103,10 @@ export function CouncilPreview({
       <div className="space-y-4">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-base font-bold text-[#21164F]">
-            Meet the Council
+            {t.meetCouncil}
           </h2>
           <span className="text-xs font-medium text-[#77758A]">
-            3 Collaborating Agents
+            {t.collaboratingAgents}
           </span>
         </div>
 

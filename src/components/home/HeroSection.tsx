@@ -1,33 +1,36 @@
 "use client";
 
 import { ArrowRight, CheckCircle2, Compass, Hammer, RefreshCw, ShieldAlert } from "lucide-react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 
 export function HeroSection() {
+  const { t } = useLanguage();
+
   return (
     <section className="border-b border-[#ECE6D2] bg-white/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-11">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-4">
             <div className="inline-flex items-center gap-2 rounded-lg border border-[#FFAA00]/45 bg-[#FFAA00]/10 px-3 py-1.5 text-xs font-semibold text-[#21164F]">
-              <span>Plan</span>
+              <span>{t.heroSteps[0]}</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#FFAA00]" />
-              <span>Debate</span>
+              <span>{t.heroSteps[1]}</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#FFAA00]" />
-              <span>Validate</span>
+              <span>{t.heroSteps[2]}</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#FFAA00]" />
-              <span>Simulate</span>
+              <span>{t.heroSteps[3]}</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-[#21164F] leading-[1.15]">
-              Your event deserves a plan that{" "}
+              {t.heroTitleBefore}
               <span className="underline decoration-[#FFAA00] decoration-4 underline-offset-4">
-                survives reality
+                {t.heroTitleHighlight}
               </span>
               .
             </h1>
 
             <p className="text-base text-[#77758A] max-w-xl leading-relaxed">
-              Three AI agents. One event plan. Zero blind assumptions. Every schedule, rupee, and backup is challenged before the first guest arrives.
+              {t.heroSubtitle}
             </p>
           </div>
 

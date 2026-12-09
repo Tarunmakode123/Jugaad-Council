@@ -2,6 +2,7 @@
 
 import { ArrowRight, CheckCircle2, Sparkles, Volume2, VolumeX, XCircle } from "lucide-react";
 import { useState } from "react";
+import { useLanguage } from "@/components/shared/LanguageContext";
 import { CouncilRoundLog, EventInput, PlanRecord } from "@/lib/types";
 import { AgentActivityTimeline, TimelineStep } from "./AgentActivityTimeline";
 import { AgentMessageCard } from "./AgentMessageCard";
@@ -27,6 +28,7 @@ export function CouncilRoomView({
   onViewBlueprint,
 }: CouncilRoomViewProps) {
   const [speaking, setSpeaking] = useState(false);
+  const { language, t } = useLanguage();
 
   const completedCount = steps.filter((s) => s.status === "completed").length;
   const progressPct = Math.round((completedCount / steps.length) * 100);
@@ -47,7 +49,7 @@ export function CouncilRoomView({
         }`
     );
     const utter = new SpeechSynthesisUtterance(lines.join(" "));
-    utter.lang = "en-IN";
+    utter.lang = language === "hi" ? "hi-IN" : "en-IN";
     utter.onend = () => setSpeaking(false);
     utter.onerror = () => setSpeaking(false);
     setSpeaking(true);
@@ -62,7 +64,7 @@ export function CouncilRoomView({
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFAA00] px-3 py-1 text-xs font-bold text-[#171039]">
-                Active Round: {currentRound} of 3
+                {t.activeRound}: {currentRound} / 3
               </span>
               {completedPlan && (
                 <span
@@ -91,7 +93,7 @@ export function CouncilRoomView({
               )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Jugaad Council is in session.
+              {t.councilInSession}
             </h1>
             <p className="text-sm text-indigo-200">
               {input.eventType} • {input.city} ({input.cityTier}) • {input.guests} guests
@@ -107,11 +109,11 @@ export function CouncilRoomView({
               >
                 {speaking ? (
                   <>
-                    <VolumeX className="h-4 w-4 text-[#FFAA00]" /> Stop Audio
+                    <VolumeX className="h-4 w-4 text-[#FFAA00]" /> {t.stopAudio}
                   </>
                 ) : (
                   <>
-                    <Volume2 className="h-4 w-4 text-[#FFAA00]" /> Hear Debate
+                    <Volume2 className="h-4 w-4 text-[#FFAA00]" /> {t.hearDebate}
                   </>
                 )}
               </button>
@@ -123,7 +125,7 @@ export function CouncilRoomView({
                 onClick={onViewBlueprint}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#FFAA00] hover:bg-[#f5b638] text-[#171039] font-bold px-5 py-2.5 text-sm shadow-sm transition"
               >
-                View Final Blueprint <ArrowRight className="h-4 w-4" />
+                {t.viewBlueprint} <ArrowRight className="h-4 w-4" />
               </button>
             )}
           </div>

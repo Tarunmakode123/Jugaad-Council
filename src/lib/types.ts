@@ -8,6 +8,7 @@ export type EventType =
 
 export type CityTier = "Tier 1" | "Tier 2" | "Tier 3";
 export type EventSetting = "indoor" | "outdoor" | "mixed";
+export type AppLanguage = "en" | "hinglish" | "hi";
 
 export interface EventInput {
   eventType: EventType;
@@ -19,6 +20,7 @@ export interface EventInput {
   setting: EventSetting;
   venueCapacity?: number | null;
   notes?: string;
+  language?: AppLanguage;
 }
 
 export interface RateCardEntry {
