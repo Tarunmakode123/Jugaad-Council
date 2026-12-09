@@ -5,11 +5,6 @@ import {
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
-import {
-  KaryakartaIcon,
-  NuksdaarIcon,
-  SutradharIcon,
-} from "@/components/shared/CustomIcons";
 import { useLanguage } from "@/components/shared/LanguageContext";
 
 interface HeroSectionProps {
@@ -126,12 +121,14 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
                 {/* Debate Feed Preview */}
                 <div className="p-5 space-y-3 text-xs">
                   <div className="rounded-xl bg-white/[0.05] border border-white/10 p-3.5 flex items-start gap-3">
-                    <span className="h-8 w-8 rounded-lg bg-[#21164F] flex items-center justify-center shrink-0">
-                      <SutradharIcon className="h-6 w-6" />
-                    </span>
+                    <img
+                      src="/agents/sutradhar.jpg"
+                      alt="Sutradhar (सूत्रधार)"
+                      className="h-10 w-10 rounded-xl object-cover border border-[#FFAA00]/50 shrink-0"
+                    />
                     <div className="space-y-0.5">
                       <div className="font-bold text-[#F4D96A]">
-                        Sutradhar • Strategy
+                        Sutradhar (सूत्रधार) • Strategy
                       </div>
                       <p className="text-indigo-100/90 leading-relaxed">
                         Allocate stage, sound, catering &amp; permits strictly under ₹1,50,000 cap.
@@ -140,12 +137,14 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
                   </div>
 
                   <div className="rounded-xl bg-rose-500/10 border border-rose-400/25 p-3.5 flex items-start gap-3">
-                    <span className="h-8 w-8 rounded-lg bg-[#21164F] flex items-center justify-center shrink-0">
-                      <NuksdaarIcon className="h-6 w-6" />
-                    </span>
+                    <img
+                      src="/agents/nuksdaar.jpg"
+                      alt="Nuksdaar (नुक़्सदार)"
+                      className="h-10 w-10 rounded-xl object-cover border border-rose-400/50 shrink-0"
+                    />
                     <div className="space-y-0.5">
                       <div className="font-bold text-rose-300 flex items-center gap-1.5">
-                        Nuksdaar • Round 1 Objection
+                        Nuksdaar (नुक़्सदार) • Round 1 Objection
                       </div>
                       <p className="text-rose-100/90 leading-relaxed">
                         Draft overshoots cap by ₹4,000 and outdoor lawn lacks rain &amp; DG backup.
@@ -154,12 +153,14 @@ export function HeroSection({ onStartPlanning, onLoadSample }: HeroSectionProps)
                   </div>
 
                   <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 flex items-start gap-3">
-                    <span className="h-8 w-8 rounded-lg bg-[#21164F] flex items-center justify-center shrink-0">
-                      <KaryakartaIcon className="h-6 w-6 text-emerald-300" />
-                    </span>
+                    <img
+                      src="/agents/karyakarta.jpg"
+                      alt="Karyakarta (कार्यकर्ता)"
+                      className="h-10 w-10 rounded-xl object-cover border border-emerald-400/50 shrink-0"
+                    />
                     <div className="space-y-0.5">
                       <div className="font-bold text-emerald-300">
-                        Karyakarta • Round 2 Fix
+                        Karyakarta (कार्यकर्ता) • Round 2 Fix
                       </div>
                       <p className="text-emerald-100/90 leading-relaxed">
                         Trimmed decor 15%, carved 12% contingency, added shamiana + 30kVA DG set.
