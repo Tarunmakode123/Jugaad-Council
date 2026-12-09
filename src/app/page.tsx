@@ -244,8 +244,8 @@ export default function HomePage() {
               </div>
             </div>
             <EventShowcaseSection
-              onSelectEventType={(eventType) =>
-                setInput((prev) => ({ ...prev, eventType }))
+              onSelectPreset={(preset) =>
+                setInput((prev) => ({ ...prev, ...preset }))
               }
             />
           </>

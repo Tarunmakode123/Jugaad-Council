@@ -12,10 +12,10 @@ import {
   TechWorkshopIcon,
   WeddingSangeetIcon,
 } from "@/components/shared/CustomIcons";
-import { EventType } from "@/lib/types";
+import { EventInput, EventType } from "@/lib/types";
 
 interface EventShowcaseSectionProps {
-  onSelectEventType: (type: EventType) => void;
+  onSelectPreset: (preset: Partial<EventInput>) => void;
 }
 
 const EVENT_SHOWCASE: {
@@ -23,6 +23,7 @@ const EVENT_SHOWCASE: {
   title: string;
   desc: string;
   typicalBudget: string;
+  preset: Partial<EventInput>;
   icon: typeof CollegeFestIcon;
 }[] = [
   {
@@ -30,6 +31,14 @@ const EVENT_SHOWCASE: {
     title: "College Fests & Cultural Nights",
     desc: "Stage rigging, indie bands, food stalls, volunteer passes, and 10 PM sound permit checks.",
     typicalBudget: "₹1L – ₹3L est.",
+    preset: {
+      eventType: "College Fest",
+      budgetInr: 150000,
+      guests: 250,
+      setting: "outdoor",
+      venueCapacity: 300,
+      notes: "Evening cultural night + indie band + food stalls on college lawn.",
+    },
     icon: CollegeFestIcon,
   },
   {
@@ -37,6 +46,14 @@ const EVENT_SHOWCASE: {
     title: "Weddings, Sangeet & Mehendi",
     desc: "Catering per-plate math, shamiana rain backups, decor lighting, and contingency reserves.",
     typicalBudget: "₹3L – ₹10L+ est.",
+    preset: {
+      eventType: "Wedding / Sangeet",
+      budgetInr: 500000,
+      guests: 200,
+      setting: "outdoor",
+      venueCapacity: 250,
+      notes: "Sangeet & Mehendi night with DJ, marigold floral decor, and veg dinner.",
+    },
     icon: WeddingSangeetIcon,
   },
   {
@@ -44,6 +61,14 @@ const EVENT_SHOWCASE: {
     title: "Tech Workshops & Hackathons",
     desc: "AV/mic checks, power/DG backup, Wi-Fi redundancy, registration desks, and tea/lunch buffers.",
     typicalBudget: "₹35K – ₹1.5L est.",
+    preset: {
+      eventType: "Tech Workshop",
+      budgetInr: 60000,
+      guests: 80,
+      setting: "indoor",
+      venueCapacity: 100,
+      notes: "Full-day hands-on workshop with projector, Wi-Fi backup, and lunch.",
+    },
     icon: TechWorkshopIcon,
   },
   {
@@ -51,6 +76,14 @@ const EVENT_SHOWCASE: {
     title: "Corporate Offsites & Mixers",
     desc: "Venue capacity verification, speaker timelines, hospitality leads, and vendor SLAs.",
     typicalBudget: "₹75K – ₹3L est.",
+    preset: {
+      eventType: "Corporate Meetup",
+      budgetInr: 120000,
+      guests: 100,
+      setting: "indoor",
+      venueCapacity: 120,
+      notes: "Evening networking mixer with panel Q&A, AV mic setup, and hi-tea.",
+    },
     icon: CorporateMeetupIcon,
   },
   {
@@ -58,6 +91,14 @@ const EVENT_SHOWCASE: {
     title: "Milestone Birthdays",
     desc: "Theme decor, per-guest catering splits, entertainment slots, and clean arrival buffers.",
     typicalBudget: "₹25K – ₹1.2L est.",
+    preset: {
+      eventType: "Birthday Party",
+      budgetInr: 45000,
+      guests: 50,
+      setting: "indoor",
+      venueCapacity: 65,
+      notes: "Milestone birthday dinner with theme backdrop, cake table, and music.",
+    },
     icon: BirthdayIcon,
   },
   {
@@ -65,6 +106,14 @@ const EVENT_SHOWCASE: {
     title: "House Parties & Gatherings",
     desc: "Lean DIY budgets, noise/neighbour timing cutoffs, and quick setup checklists.",
     typicalBudget: "₹10K – ₹45K est.",
+    preset: {
+      eventType: "House Party",
+      budgetInr: 20000,
+      guests: 25,
+      setting: "indoor",
+      venueCapacity: 30,
+      notes: "Cozy evening gathering with acoustic playlist, snacks, and 10 PM cutoff.",
+    },
     icon: HousePartyIcon,
   },
 ];
@@ -88,7 +137,7 @@ const TRUST_PILLARS = [
 ];
 
 export function EventShowcaseSection({
-  onSelectEventType,
+  onSelectPreset,
 }: EventShowcaseSectionProps) {
   return (
     <div className="border-t border-[#ECE6D2] bg-white/70">
@@ -116,7 +165,7 @@ export function EventShowcaseSection({
                 key={item.type}
                 type="button"
                 onClick={() => {
-                  onSelectEventType(item.type);
+                  onSelectPreset(item.preset);
                   document
                     .getElementById("planner")
                     ?.scrollIntoView({ behavior: "smooth" });
