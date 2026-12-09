@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { HelpCircle, IndianRupee, Sparkles } from "lucide-react";
+import { BrandLogo } from "@/components/shared/BrandLogo";
 
 interface HeaderProps {
   onOpenRateCard?: () => void;
@@ -27,9 +28,7 @@ export function Header({
               onClick={onResetHome}
               className="flex items-center gap-3 text-left group"
             >
-              <div className="h-9 w-9 rounded-lg bg-[#FFAA00] text-[#171039] flex items-center justify-center font-extrabold text-lg shadow-xs group-hover:scale-105 transition">
-                ज
-              </div>
+              <BrandLogo className="h-9 w-9 shrink-0 shadow-xs group-hover:scale-105 transition" />
               <div className="min-w-0">
                 <span className="block text-sm sm:text-base font-bold tracking-tight text-white">
                   Jugaad Council
@@ -41,9 +40,7 @@ export function Header({
             </button>
           ) : (
             <Link href="/" className="flex items-center gap-3 group">
-              <div className="h-9 w-9 rounded-lg bg-[#FFAA00] text-[#171039] flex items-center justify-center font-extrabold text-lg shadow-xs group-hover:scale-105 transition">
-                ज
-              </div>
+              <BrandLogo className="h-9 w-9 shrink-0 shadow-xs group-hover:scale-105 transition" />
               <div className="min-w-0">
                 <span className="block text-sm sm:text-base font-bold tracking-tight text-white">
                   Jugaad Council
