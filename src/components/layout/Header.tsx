@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Globe, HelpCircle, IndianRupee, Sparkles } from "lucide-react";
+import { Globe, HelpCircle, IndianRupee, Moon, Sparkles, Sun } from "lucide-react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { useLanguage } from "@/components/shared/LanguageContext";
+import { useTheme } from "@/components/shared/ThemeContext";
 import { LANGUAGE_LABELS } from "@/lib/i18n";
 import { AppLanguage } from "@/lib/types";
 
@@ -23,6 +24,7 @@ export function Header({
   onResetHome,
 }: HeaderProps) {
   const { language, setLanguage, t } = useLanguage();
+  const { mode, toggleMode } = useTheme();
 
   return (
     <header className="sticky top-0 z-40 bg-[#171039]/95 backdrop-blur-md text-white border-b border-white/10">
@@ -93,6 +95,21 @@ export function Header({
               );
             })}
           </div>
+
+          {/* Optional Color Mode Toggle */}
+          <button
+            type="button"
+            onClick={toggleMode}
+            className="inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 p-1.5 text-[#F4D96A] transition"
+            aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={mode === "dark" ? "Light Mode" : "Dark Mode"}
+          >
+            {mode === "dark" ? (
+              <Sun className="h-3.5 w-3.5" />
+            ) : (
+              <Moon className="h-3.5 w-3.5" />
+            )}
+          </button>
 
           {onOpenHowItWorks && (
             <button

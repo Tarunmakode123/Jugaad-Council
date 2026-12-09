@@ -24,6 +24,7 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .marigold-strip {
@@ -34,6 +35,64 @@ body {
   background-color: #fffdf4;
   background-image: radial-gradient(rgba(33, 22, 79, 0.045) 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+/* Dark Mode (Midnight Indigo + Marigold) */
+html.dark,
+html.dark body {
+  background-color: #0e0a24;
+  color: #f5f2e8;
+}
+
+html.dark .jaali-bg {
+  background-color: #0e0a24;
+  background-image: radial-gradient(rgba(255, 170, 0, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/75,
+html.dark .bg-white\/70 {
+  background-color: #19123b !important;
+}
+
+html.dark .bg-\[\#FFFDF4\],
+html.dark .bg-\[\#FFFDF4\]\/70,
+html.dark .bg-\[\#FFFDF4\]\/60 {
+  background-color: #130d30 !important;
+}
+
+html.dark .text-\[\#21164F\],
+html.dark .text-\[\#21164F\]\/90,
+html.dark .text-\[\#21164F\]\/85,
+html.dark .text-\[\#21164F\]\/75,
+html.dark .text-\[\#21164F\]\/70 {
+  color: #f5f2e8 !important;
+}
+
+html.dark .text-\[\#77758A\] {
+  color: #b7b3cc !important;
+}
+
+html.dark .border-\[\#ECE6D2\],
+html.dark .border-slate-200,
+html.dark .border-slate-100 {
+  border-color: #2f255e !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #120c2c !important;
+  color: #f5f2e8 !important;
+  border-color: #382c6e !important;
+}
+
+html.dark .bg-slate-100 {
+  background-color: #261d4f !important;
+  color: #d7d3e8 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
